@@ -22,8 +22,16 @@ setup="""
  await verifyPage(2)
  check($('accept')&&!$('turnPage'),'two pages')
  $('accept').click()
+ await artReady
  check(config.item.every(o=>o.theme===config.chapter.theme)&&config.equipment.every(o=>o.theme===config.chapter.theme),'theme')
- $('quick').click()
+ check(!document.querySelector('#quick')&&!document.body.innerText.includes('跳过'),'no skip')
+ instantTrial=true
+ const practice=async()=>{
+   document.querySelector('#coach .focusTarget').click()
+   $('sheet').close()
+   await new Promise(r=>setTimeout(r,100))
+   document.querySelector('#coach .focusTarget').click()
+ }
  const startRun=async i=>{
    document.querySelectorAll('.begin')[i].click()
    check(document.querySelector('.traveler'),'portrait')
@@ -38,7 +46,7 @@ setup="""
      await new Promise(r=>setTimeout(r,100))
      document.querySelector('#coach .focusTarget').click()
      check(fight.p.mp===before&&fight.n===1,'snack practice')
-   }else document.querySelector('#coach .coachTip button').click()
+   }else await practice()
    document.querySelector('#guide button')?.click()
    while(!fight.over)document.querySelector('.punch').click()
    check(document.querySelector('.trial-result')&&document.querySelector('.arena'),'reward overlay')
@@ -67,7 +75,7 @@ run('chapter-city',setup+"""
  })))
  document.querySelector('.begin').click()
  for(let n=0;n<5;n++)document.querySelector('.path').click()
- document.querySelector('#coach .coachTip button').click()
+ await practice()
  for(const name of new Set(config.stages.flatMap(s=>s.pool))){
    check(enemyArt.get(name)?.naturalWidth===768,'enemy '+name)
  }
@@ -98,7 +106,7 @@ run('chapter-bypass',setup+"""
  document.querySelector('.dest').click()
  $('engage').click()
  check($('coach')?.open,'first battle after bypass')
- document.querySelector('#coach .coachTip button').click()
+ await practice()
  while(!fight.over)document.querySelector('.punch').click()
  check(trial.city.points===config.chapter.normalPoints&&trial.offers.every(o=>o.type),'delayed first reward')
  trialResult()
@@ -110,9 +118,10 @@ run('chapter-speed',setup+"""
  document.querySelectorAll('.path')[1].click()
  check(opening.id==='phone','alternate intro')
  for(let n=0;n<4;n++)document.querySelector('.path').click()
- document.querySelector('#coach .coachTip button').click()
+ await practice()
  check(fight.left===1&&!$('guide'),'balanced start')
  fight.p.agi=2*fight.e.agi
+ const roundBeforeExtra=fight.n
  fight.left=2
  teachTurns()
  check($('guide')?.open&&$('guide').innerText.includes('2 次'),'speed lesson')
@@ -121,7 +130,7 @@ run('chapter-speed',setup+"""
  teachTurns()
  check(!$('guide'),'only once')
  document.querySelector('.punch').click()
- check(fight.left===1&&fight.n===1,'extra action')
+ check(fight.left===1&&fight.n===roundBeforeExtra,'extra action')
 """,1040,850)
 run('chapter-intro',setup+"""
  document.querySelector('.begin').click()

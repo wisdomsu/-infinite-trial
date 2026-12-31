@@ -4427,7 +4427,7 @@
       "events": [
         {
           "scene": "shops",
-          "weight": 2,
+          "weight": 4,
           "title": "卷帘门下的包裹",
           "text": "夹层里还有一份没拆封的应急物资。",
           "a": "自动",
@@ -4437,7 +4437,7 @@
         },
         {
           "scene": "shops",
-          "weight": 3,
+          "weight": 4,
           "title": "卷帘门下的包裹 · 两难",
           "text": "卷帘门还在下降，选一个货架伸手。",
           "a": "取走手册",
@@ -4447,7 +4447,7 @@
         },
         {
           "scene": "shops",
-          "weight": 2,
+          "weight": 4,
           "title": "试饮柜台",
           "text": "包装上的有效期已经模糊。你要冒险试一试吗？",
           "a": "尝试使用",
@@ -4457,13 +4457,23 @@
         },
         {
           "scene": "shops",
-          "weight": 2,
+          "weight": 1,
           "title": "橱窗里的倒影",
           "text": "你停住了，橱窗里的影子却还在往前走。",
           "a": "迎战，争取战利品",
           "resultA": "ambush",
           "b": "放弃搜寻，绕路离开",
           "resultB": "skip"
+        },
+        {
+          "scene": "shops",
+          "weight": 12,
+          "title": "便利店的夜班",
+          "text": "收银机下压着纸条：“拿一件，给后来的人留一件。”货架已经空了，柜台下面还有两个袋子。",
+          "a": "取装药的白袋",
+          "resultA": "item:1301",
+          "b": "取装旧物的黑袋",
+          "resultB": "random:relic"
         }
       ]
     },
@@ -4523,7 +4533,7 @@
       "events": [
         {
           "scene": "metro",
-          "weight": 2,
+          "weight": 4,
           "title": "通话记录",
           "text": "电话边的铅笔印写着“找妈妈”，一笔一画，力气大得戳破了纸。纸下面还有人藏着东西。",
           "a": "自动",
@@ -4533,7 +4543,7 @@
         },
         {
           "scene": "metro",
-          "weight": 3,
+          "weight": 4,
           "title": "接线员的抽屉",
           "text": "电话座下压着手册和工具包。听筒里传来细细的数数声，你只能腾出一只手。",
           "a": "取走手册",
@@ -4543,7 +4553,7 @@
         },
         {
           "scene": "metro",
-          "weight": 2,
+          "weight": 4,
           "title": "乘客的保温杯",
           "text": "包装上的有效期已经模糊。你要冒险试一试吗？",
           "a": "尝试使用",
@@ -4553,13 +4563,23 @@
         },
         {
           "scene": "metro",
-          "weight": 2,
+          "weight": 1,
           "title": "空车到站",
           "text": "广播提醒你先下后上。车门打开，涌出一股腐臭。",
           "a": "迎战，争取战利品",
           "resultA": "ambush",
           "b": "放弃搜寻，绕路离开",
           "resultB": "skip"
+        },
+        {
+          "scene": "metro",
+          "weight": 12,
+          "title": "站长的抽屉",
+          "text": "电台里传来沙哑的声音。“我把备用钥匙留在时刻表后面。你要开哪个柜子？”",
+          "a": "开站长的档案柜",
+          "resultA": "random:book",
+          "b": "开检修柜",
+          "resultB": "random:gear"
         }
       ]
     },
@@ -4715,7 +4735,7 @@
       "events": [
         {
           "scene": "police",
-          "weight": 2,
+          "weight": 4,
           "title": "值班员的挎包",
           "text": "夹层里还有一份没拆封的应急物资。",
           "a": "自动",
@@ -4725,7 +4745,7 @@
         },
         {
           "scene": "police",
-          "weight": 3,
+          "weight": 4,
           "title": "值班员的挎包 · 两难",
           "text": "证物袋里有两件东西，另一件要留给接班的人。",
           "a": "取走手册",
@@ -4735,7 +4755,7 @@
         },
         {
           "scene": "police",
-          "weight": 2,
+          "weight": 4,
           "title": "警用提神剂",
           "text": "包装上的有效期已经模糊。你要冒险试一试吗？",
           "a": "尝试使用",
@@ -4745,13 +4765,23 @@
         },
         {
           "scene": "police",
-          "weight": 2,
+          "weight": 1,
           "title": "无线电杂音",
           "text": "一部对讲机突然尖啸起来，铁门后传来撞击声。",
           "a": "迎战，争取战利品",
           "resultA": "ambush",
           "b": "放弃搜寻，绕路离开",
           "resultB": "skip"
+        },
+        {
+          "scene": "police",
+          "weight": 12,
+          "title": "值班室的访客",
+          "text": "桌下传来一声咳嗽。“我受了伤，帮我把柜子挪开好吗？”你拉开柜子，警员把背包推给你。",
+          "a": "分一点药",
+          "resultA": "item:1301",
+          "b": "挑一件装备",
+          "resultB": "random:gear"
         }
       ]
     },
@@ -4799,7 +4829,7 @@
       "events": [
         {
           "scene": "hospitalDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "留观室 · 私藏",
           "text": "一只上锁的铁盒被人砸开，你在衬垫底下摸到一件东西。",
           "a": "自动",
@@ -4809,7 +4839,7 @@
         },
         {
           "scene": "hospitalDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "留观室 · 险境",
           "text": "脚下的地面突然塌陷。你抓紧扶手，背包撞在栏杆上。",
           "a": "自动",
@@ -4819,17 +4849,17 @@
         },
         {
           "scene": "hospitalDeep",
-          "weight": 2,
-          "title": "留观室 · 求救信号",
-          "text": "声音从门后传来。门边还有一只被丢弃的医疗箱。",
-          "a": "推门迎战",
-          "resultA": "ambush",
-          "b": "拿走急救包离开",
-          "resultB": "item:1301"
+          "weight": 12,
+          "title": "匝道上的呼叫器",
+          "text": "“038，担架还在车上吗？”救护车的尾门敞着，担架上只剩两只腰包。林岚让你替她挑一个带走。",
+          "a": "拆下红色医护包",
+          "resultA": "item:1301",
+          "b": "取走司机的旧物",
+          "resultB": "random:relic"
         },
         {
           "scene": "hospitalDeep",
-          "weight": 4,
+          "weight": 1,
           "title": "床帘后的喘息",
           "text": "输液架倒在地上，针头还在滴水。",
           "a": "迎战，争取战利品",
@@ -4847,7 +4877,7 @@
       "events": [
         {
           "scene": "homesEntry",
-          "weight": 6,
+          "weight": 1,
           "title": "楼梯间的脚步",
           "text": "声控灯从六楼开始，一层接一层亮了起来。",
           "a": "迎战，争取战利品",
@@ -4857,7 +4887,7 @@
         },
         {
           "scene": "homesEntry",
-          "weight": 2,
+          "weight": 4,
           "title": "快递柜的暗格 · 破损",
           "text": "地上散落着几件物资。你挑出唯一完好的一件。",
           "a": "自动",
@@ -4867,13 +4897,23 @@
         },
         {
           "scene": "homesEntry",
-          "weight": 2,
+          "weight": 4,
           "title": "薄荷糖盒 · 泄漏",
           "text": "你不慎吸入了从容器里逸出的气体，身体开始出现变化。",
           "a": "自动",
           "resultA": "random:state",
           "b": "—",
           "resultB": "skip"
+        },
+        {
+          "scene": "homesEntry",
+          "weight": 12,
+          "title": "首班车的司机",
+          "text": "售票窗里伸出一只手。“你也在找末班车？我开过那条线。你缺药，还是缺件防身的家伙？”",
+          "a": "要些伤药",
+          "resultA": "item:1301",
+          "b": "请教防身的招数",
+          "resultB": "random:book"
         }
       ]
     },
@@ -4971,7 +5011,7 @@
       "events": [
         {
           "scene": "shopsDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "地下超市 · 私藏",
           "text": "一只上锁的铁盒被人砸开，你在衬垫底下摸到一件东西。",
           "a": "自动",
@@ -4981,7 +5021,7 @@
         },
         {
           "scene": "shopsDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "地下超市 · 险境",
           "text": "脚下的地面突然塌陷。你抓紧扶手，背包撞在栏杆上。",
           "a": "自动",
@@ -4991,17 +5031,17 @@
         },
         {
           "scene": "shopsDeep",
-          "weight": 2,
-          "title": "地下超市 · 求救信号",
-          "text": "声音从门后传来。门边还有一只被丢弃的医疗箱。",
-          "a": "推门迎战",
-          "resultA": "ambush",
-          "b": "拿走急救包离开",
-          "resultB": "item:1301"
+          "weight": 12,
+          "title": "停电前的十秒",
+          "text": "手电照亮服务台。电池只够再开一次电子锁，左边贴着药房的十字，右边写着夜班保安。",
+          "a": "开药房的柜子",
+          "resultA": "item:1301",
+          "b": "开保安的柜子",
+          "resultB": "random:gear"
         },
         {
           "scene": "shopsDeep",
-          "weight": 4,
+          "weight": 1,
           "title": "橱窗里的倒影",
           "text": "你停住了，橱窗里的影子却还在往前走。",
           "a": "迎战，争取战利品",
@@ -5057,7 +5097,7 @@
       "events": [
         {
           "scene": "policeDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "后门停车场 · 私藏",
           "text": "一只上锁的铁盒被人砸开，你在衬垫底下摸到一件东西。",
           "a": "自动",
@@ -5067,7 +5107,7 @@
         },
         {
           "scene": "policeDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "后门停车场 · 险境",
           "text": "脚下的地面突然塌陷。你抓紧扶手，背包撞在栏杆上。",
           "a": "自动",
@@ -5077,17 +5117,17 @@
         },
         {
           "scene": "policeDeep",
-          "weight": 2,
-          "title": "后门停车场 · 求救信号",
-          "text": "声音从门后传来。门边还有一只被丢弃的医疗箱。",
-          "a": "推门迎战",
-          "resultA": "ambush",
-          "b": "拿走急救包离开",
-          "resultB": "item:1301"
+          "weight": 12,
+          "title": "巡逻车里的留言",
+          "text": "“后来的同事，别碰警笛。”录音里的人报出一串密码。车里两只箱子共用一枚保险销。",
+          "a": "开急救箱",
+          "resultA": "item:1301",
+          "b": "开执勤箱",
+          "resultB": "random:gear"
         },
         {
           "scene": "policeDeep",
-          "weight": 4,
+          "weight": 1,
           "title": "无线电杂音",
           "text": "一部对讲机突然尖啸起来，铁门后传来撞击声。",
           "a": "迎战，争取战利品",
@@ -5229,7 +5269,7 @@
       "events": [
         {
           "scene": "metroDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "末班车厢 · 私藏",
           "text": "一只上锁的铁盒被人砸开，你在衬垫底下摸到一件东西。",
           "a": "自动",
@@ -5239,7 +5279,7 @@
         },
         {
           "scene": "metroDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "末班车厢 · 险境",
           "text": "脚下的地面突然塌陷。你抓紧扶手，背包撞在栏杆上。",
           "a": "自动",
@@ -5249,17 +5289,17 @@
         },
         {
           "scene": "metroDeep",
-          "weight": 2,
-          "title": "末班车厢 · 求救信号",
-          "text": "声音从门后传来。门边还有一只被丢弃的医疗箱。",
-          "a": "推门迎战",
-          "resultA": "ambush",
-          "b": "拿走急救包离开",
-          "resultB": "item:1301"
+          "weight": 12,
+          "title": "隧道里的敲击声",
+          "text": "三长两短。你照着敲了回去。检修口滑开一道缝，里面的人问：“你要止血，还是要过路的工具？”",
+          "a": "请他递出绷带",
+          "resultA": "item:1301",
+          "b": "问他怎么绕过警报",
+          "resultB": "random:book"
         },
         {
           "scene": "metroDeep",
-          "weight": 4,
+          "weight": 1,
           "title": "空车到站",
           "text": "广播提醒你先下后上。车门打开，涌出一股腐臭。",
           "a": "迎战，争取战利品",
@@ -5277,7 +5317,7 @@
       "events": [
         {
           "scene": "postEntry",
-          "weight": 6,
+          "weight": 1,
           "title": "反光背心",
           "text": "探照灯扫过路障，背心上的反光条突然动了。",
           "a": "迎战，争取战利品",
@@ -5287,7 +5327,7 @@
         },
         {
           "scene": "postEntry",
-          "weight": 2,
+          "weight": 4,
           "title": "岗哨急救箱 · 破损",
           "text": "地上散落着几件物资。你挑出唯一完好的一件。",
           "a": "自动",
@@ -5297,13 +5337,23 @@
         },
         {
           "scene": "postEntry",
-          "weight": 2,
+          "weight": 4,
           "title": "军用口粮 · 泄漏",
           "text": "你不慎吸入了从容器里逸出的气体，身体开始出现变化。",
           "a": "自动",
           "resultA": "random:state",
           "b": "—",
           "resultB": "skip"
+        },
+        {
+          "scene": "postEntry",
+          "weight": 12,
+          "title": "最后一辆车",
+          "text": "收费员把栏杆抬起一半。“北门还没关。后备箱里有撤离队留下的东西，拿一件就快走。”",
+          "a": "拿随车药包",
+          "resultA": "item:1301",
+          "b": "取走驾驶员的笔记",
+          "resultB": "random:book"
         }
       ]
     },
@@ -5401,7 +5451,7 @@
       "events": [
         {
           "scene": "labDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "只够一个人",
           "text": "转运舱里只有一副安全带。你解开搭扣，一件遗物从座椅缝中滑落。",
           "a": "自动",
@@ -5411,7 +5461,7 @@
         },
         {
           "scene": "labDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "冷库 · 险境",
           "text": "脚下的地面突然塌陷。你抓紧扶手，背包撞在栏杆上。",
           "a": "自动",
@@ -5421,17 +5471,17 @@
         },
         {
           "scene": "labDeep",
-          "weight": 2,
-          "title": "冷库 · 求救信号",
-          "text": "声音从门后传来。门边还有一只被丢弃的医疗箱。",
-          "a": "推门迎战",
-          "resultA": "ambush",
-          "b": "拿走急救包离开",
-          "resultB": "item:1301"
+          "weight": 12,
+          "title": "冷库的值班员",
+          "text": "隔着结霜的玻璃，值班员在雾气上写下两个字：缺啥？他指了指只能开一次的传递窗。",
+          "a": "指向医药箱",
+          "resultA": "item:1301",
+          "b": "指向留样柜",
+          "resultB": "random:relic"
         },
         {
           "scene": "labDeep",
-          "weight": 4,
+          "weight": 1,
           "title": "破裂的培养舱",
           "text": "淡蓝色液体顺着玻璃流到你的鞋边，舱内已经空了。",
           "a": "迎战，争取战利品",
@@ -5449,7 +5499,7 @@
       "events": [
         {
           "scene": "squareEntry",
-          "weight": 6,
+          "weight": 1,
           "title": "失真的广播",
           "text": "广播里响起了你的名字。四周的身影同时转过头。",
           "a": "迎战，争取战利品",
@@ -5459,7 +5509,7 @@
         },
         {
           "scene": "squareEntry",
-          "weight": 2,
+          "weight": 4,
           "title": "遗落的旅行袋 · 破损",
           "text": "地上散落着几件物资。你挑出唯一完好的一件。",
           "a": "自动",
@@ -5469,13 +5519,23 @@
         },
         {
           "scene": "squareEntry",
-          "weight": 2,
+          "weight": 4,
           "title": "救援饮料 · 泄漏",
           "text": "你不慎吸入了从容器里逸出的气体，身体开始出现变化。",
           "a": "自动",
           "resultA": "random:state",
           "b": "—",
           "resultB": "skip"
+        },
+        {
+          "scene": "squareEntry",
+          "weight": 12,
+          "title": "登记簿上的空行",
+          "text": "“三十七个人，怎么只来了你一个？”登记员看了眼你的腕带，压低声音。“先拿份物资，等他们来了我再补登记。”",
+          "a": "取能量饮料",
+          "resultA": "item:1302",
+          "b": "领救援手册",
+          "resultB": "random:book"
         }
       ]
     },
@@ -5487,7 +5547,7 @@
       "events": [
         {
           "scene": "squareDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "临时避难所 · 私藏",
           "text": "一只上锁的铁盒被人砸开，你在衬垫底下摸到一件东西。",
           "a": "自动",
@@ -5497,7 +5557,7 @@
         },
         {
           "scene": "squareDeep",
-          "weight": 2,
+          "weight": 4,
           "title": "临时避难所 · 险境",
           "text": "脚下的地面突然塌陷。你抓紧扶手，背包撞在栏杆上。",
           "a": "自动",
@@ -5507,17 +5567,17 @@
         },
         {
           "scene": "squareDeep",
-          "weight": 2,
-          "title": "临时避难所 · 求救信号",
-          "text": "声音从门后传来。门边还有一只被丢弃的医疗箱。",
-          "a": "推门迎战",
-          "resultA": "ambush",
-          "b": "拿走急救包离开",
-          "resultB": "item:1301"
+          "weight": 12,
+          "title": "帐篷里的军医",
+          "text": "军医把油灯拧暗。“别出声，外面那些东西会循光过来。你是来领药的，还是来找护具的？”",
+          "a": "领药",
+          "resultA": "item:1301",
+          "b": "找件装备",
+          "resultB": "random:gear"
         },
         {
           "scene": "squareDeep",
-          "weight": 4,
+          "weight": 1,
           "title": "失真的广播",
           "text": "广播里响起了你的名字。四周的身影同时转过头。",
           "a": "迎战，争取战利品",

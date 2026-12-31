@@ -34,6 +34,7 @@ button{touch-action:manipulation}
 </style>""")
     assert all(x not in s for x in ['单场测试','免费领取','switchMode','grant(','start(index)','stock()'])
     if chapter:
+        s=cut(s,'function trialBrief()', 'function route(position)')
         s=cut(s, "  $('app').innerHTML='<h1>选择身份", '  refreshActors()', '  showIdentities()\n')
         s=s.replace('生化末日　/　好友试玩','灰石市 · 北门撤离').replace(' MP',' 法力').replace('BOSS战斗','首领战斗')
         pages = ['data:image/png;base64,' + base64.b64encode(

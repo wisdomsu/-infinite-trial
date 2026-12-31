@@ -358,7 +358,7 @@ function showLesson(auto=false){
 
 function routeChoices(c){
   return config.journey[c.step].map(d=>d.action==='armory'&&!c.flags.has('key')?
-    {...d,place:'警局值班室',action:'police',hint:'库门上锁，翻找值班室',story:'一束手电光从门下扫过。你推门进去，手电筒却被一只灰白的手攥着。'}:d)
+    {...d,place:'警局值班室',action:'police',hint:'库门上锁，翻找值班室',story:'一束手电光从门下扫过。门内有人压低声音问你是谁。'}:d)
 }
 function freshDrop(pool,k){
   const weight=o=>Number(trial.city.shown.has(o.id))+2*Number(k.bag.some(b=>b.o===o)||Object.values(k.gear).includes(o))
@@ -401,7 +401,6 @@ function showIdentities(){
         <p>${esc(config.chapter['bio_'+row.name])}</p>
         <button class="begin" onclick="openChapter(${i})" aria-label="选择${esc(row.name)}">以此身份进入　→</button>
       </div></article>`).join('')}
-    <label class="quick"><input id="quick" type="checkbox" onchange="instantTrial=this.checked" ${instantTrial?'checked':''}> 跳过战斗动画</label>
   </div>`
   window.scrollTo(0,0)
 }
@@ -419,7 +418,7 @@ function teachBattle(){
     const note=second?(heal?'点亮的技能可以直接施放。你现在满血，点一下练习，不消耗法力。':
       '点击下方高亮技能立即出招，消耗 '+fight.p.move.cost+' 点法力。冷却结束后可再次使用。'):
       '点击自己的「详情」，查看属性、装备和技能。关闭面板后继续。'
-    d.innerHTML='<div class="coachTip"><b>'+(second?'2 / 2　施放技能':'1 / 2　查看属性')+'</b><p>'+note+'</p><button class="link">跳过教学</button></div>'
+    d.innerHTML='<div class="coachTip"><b>'+(second?'2 / 2　施放技能':'1 / 2　查看属性')+'</b><p>'+note+'</p></div>'
     const button=target.cloneNode(true)
     button.removeAttribute('onclick')
     button.classList.add('focusTarget')
@@ -434,8 +433,7 @@ function teachBattle(){
       d.close()
       d.remove()
     }
-    d.querySelector('.link').onclick=()=>{finish();teachTurns()}
-    d.oncancel=e=>{e.preventDefault();finish();teachTurns()}
+    d.oncancel=e=>e.preventDefault()
     button.onclick=()=>{
       finish()
       if(second){
@@ -456,23 +454,29 @@ function teachBattle(){
   step(false)
 }
 
+async function enterIdentity(button){
+  button.disabled=true
+  button.textContent='正在载入角色…'
+  await artReady
+  if(button.isConnected)choose()
+}
 function spaceIntro(page=0){
   const first=page===0
-  const effects=first?'passing signal sparks':'reflection orb scan'
+  const effects=first?'passing signal sparks':'reflection orb'
   const alt=first?'末班地铁遇到塌方，列车脱轨。':'玻璃碎片映出无限试炼空间，腕带编号 038。'
   $('app').innerHTML=`<section class="opening">
     <div class="row"><small>序章　${page+1} / 2</small>
-      <button class="link" onclick="${first?'choose()':'spaceIntro(0)'}">${first?'跳过序章':'上一页'}</button>
+      ${first?'':'<button class="link" onclick="spaceIntro(0)">上一页</button>'}
     </div>
     <div class="pageArt scene${page+1}">
       <img alt="${alt}">
       <i class="veil middle"></i><i class="veil last"></i>
       ${effects.split(' ').map(name=>`<i class="${name}"></i>`).join('')}
     </div>
-    <button class="primary" id="${first?'turnPage':'accept'}" onclick="${first?'spaceIntro(1)':'choose()'}">${first?'翻页　→':'接受试炼　→　选择身份'}</button>
+    <button class="primary" id="${first?'turnPage':'accept'}" onclick="${first?'spaceIntro(1)':'enterIdentity(this)'}">${first?'翻页　→':'接受试炼　→　选择身份'}</button>
   </section>`
   const image=$('app').querySelector('.pageArt img')
-  image.onload=()=>image.parentElement.classList.add('playing')
+  image.onload=()=>image.parentElement?.classList.add('playing')
   image.src=introPages[page]
   window.scrollTo(0,0)
 }

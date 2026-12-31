@@ -1,6 +1,7 @@
 // Keep CSS references short even when the offline page embeds the full artwork.
 const cityUrls = new Map()
 function cityPlate(id){
+  if(cityImages[id]?.startsWith("./"))return 'url("'+cityImages[id]+'")'
   if(!cityUrls.has(id)){
     const bytes = Uint8Array.from(atob(cityImages[id]), char=>char.charCodeAt(0))
     const file = new Blob([bytes], {type:'image/jpeg'})
@@ -43,8 +44,8 @@ function optionCard(r,slot){
    trial.city.shown.add(o.id)
    const s=o.ref?skillBy(o.ref):null
    const desc=s?s.details+' · '+s.cost+' MP':attrs(o)+(o.basic?' · '+skillBy(o.basic).name:'')
-   return `<button class="option q${o.quality||s.quality}" id="pick${slot}" onclick="resolveEvent('result${slot}')">${symbol(o)}<b>${esc(titleOf(o))}</b><small>${esc(desc)}</small></button>`
+   return `<button class="option q${o.quality||s.quality}" id="pick${slot}" onclick="resolveEvent('result${slot}')">${symbol(o)}<b>${esc(slot==="A"?r.a:r.b)}</b><small>${esc(titleOf(o))}</small><small>${esc(desc)}</small></button>`
  }
- const title={'random:gear':'随机装备','random:book':'随机技能书','random:state':'增益或减益','item:1301':'生命 +30','item:1302':'法力 +30','ambush':'立即战斗','flag:key':'解锁武器库','gear:501':'袖珍手枪',skip:'不领取'}[result]
+ const title={'random:relic':'随机遗物','random:gear':'随机装备','random:book':'随机技能书','random:state':'增益或减益','item:1301':'生命 +30','item:1302':'法力 +30','ambush':'立即战斗','flag:key':'解锁武器库','gear:501':'袖珍手枪',skip:'不领取'}[result]
  return `<button class="option" id="pick${slot}" onclick="resolveEvent('result${slot}')">${symbol(result)}<b>${esc(slot==='A'?r.a:r.b)}</b><small>${esc(title||'未知')}</small></button>`
 }

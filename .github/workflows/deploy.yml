@@ -26,10 +26,10 @@ jobs:
           mkdir -p art/checks _site
           python3 -B tools/main.py --export
           python3 -B tools/mobile_release.py --chapter
-          cp art/checks/chapter.html _site/index.html
-          grep -q 'configureChapter();artReady' _site/index.html
+          python3 -m pip install --target .pages-deps Pillow==11.3.0
+          PYTHONPATH=.pages-deps python3 -B tools/pages.py
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: _site/-infinite-trial
       - id: publish
         uses: actions/deploy-pages@v4
