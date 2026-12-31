@@ -1,0 +1,5 @@
+excel/*.xlsx binary filter=publicbook
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf

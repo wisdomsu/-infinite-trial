@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轮回空间 · 战斗动作对比</title>
+<style>
+body{margin:6vh auto;padding:0 4vw;max-width:1120px;color:#f3f5ff;background:#101723;font:16px system-ui}
+header,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:23px;margin-right:auto}
+button{font:inherit;color:inherit;background:#253348;border:1px solid #435169;padding:8px 16px;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{color:#ffce7b;border-color:currentColor}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0}
+figure{margin:0;text-align:center;background:linear-gradient(#263448,#454e64);border-radius:12px;overflow:hidden}
+canvas{width:100%;display:block}
+figcaption{background:#202e40;padding:12px}
+section{margin:22px 0;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+section canvas{width:min(94%,470px);background:linear-gradient(#263448,#454e64);border-radius:12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+figure{cursor:pointer}
+figure[aria-pressed=true]{outline:2px solid #ffce7b}
+section div{max-width:340px}
+p{color:#c0cadd;line-height:1.8}
+section h2{font-size:18px;color:#ffce7b}
+input{flex:1;accent-color:#ffbf55;min-width:120px}
+@media(max-width:760px){main{grid-template-columns:1fr 1fr} h1{width:100%}}
+</style>
+<header><h1>轮回空间 · 战斗动作对比</h1>
+<button id="toggle">暂停</button><button id="slow" aria-pressed="false">半速</button></header>
+<nav></nav><main></main>
+<footer>逐帧查看<input aria-label="时间" type="range" min="0" max="12000" step="50" value="0"><output>0.00 s</output></footer>
+<section>
+<canvas id="detail" width="660" height="660"></canvas>
+<div><h2>动作细看</h2><p>点击上方角色放大查看，拖动时间轴检查动作细节。四人按同一动作进度演示，实际战斗仍使用各自动作时长。</p></div>
+</section>
+<script>
+/*idle*/
+/*worker*/
+/*rig*/
+/*gamer*/
+/*guard*/
+/*render*/
+const packs=new Map()
+const sources=/*frames*/
+const slider=document.querySelector('input'),clock=document.querySelector('output')
+const toggle=document.querySelector('#toggle'),slow=document.querySelector('#slow')
+let playing=true,speed=1,time=0,previous=0
+function pause(value){if(value&&action==='idle')time%=12000;playing=!value;toggle.textContent=value?'播放':'暂停'}
+toggle.onclick=()=>pause(playing)
+slow.onclick=()=>{speed=speed===1?.5:1;slow.setAttribute('aria-pressed',speed===.5)}
+slider.oninput=()=>{pause(true);time=Number(slider.value);paint()}
+const names=['搬砖大叔','精神小妹','宅男','失控巡卫']
+const actions={
+  idle:['待机',12000],punch:['普通攻击',850],skill:['专属技能',1080],
+  dodge:['闪躲',600],hit:['受击',520],death:['倒地',980]
+}
+const skillKeys=['heavy_strike','slap','snack','pounce']
+const skills=['大力重击','扇巴掌','吃零食','猛扑']
+let action='idle',selected=2,renderers=[]
+const detail=document.querySelector('#detail').getContext('2d')
+detail.imageSmoothingQuality='high'
+for(const [key,[name]] of Object.entries(actions)){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.setAttribute('aria-pressed',key===action)
+  button.onclick=()=>{
+    action=key
+    for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b===button)
+    time=0;pause(false);paint()
+  }
+  document.querySelector('nav').append(button)
+}
+async function decode(url){
+  const image=new Image()
+  image.src=url
+  await image.decode()
+  return image
+}
+const draws=sources.map(async({image,clips,slap,portrait},i)=>{
+  const figure=document.createElement('figure')
+  figure.tabIndex=0
+  figure.setAttribute('role','button')
+  figure.innerHTML='<canvas width="660" height="660"></canvas><figcaption>'+names[i]+'</figcaption>'
+  document.querySelector('main').append(figure)
+  figure.onclick=()=>{selected=i;paint()}
+  figure.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();figure.click()}}
+  const c=figure.firstElementChild.getContext('2d')
+  const n=document.createElement('canvas')
+  n.width=n.height=660;n.dataset.kind=i
+  const src=await decode(image)
+  const idle=i===1?buildIdle(src,320,clips.idle[0],i):null
+  packs.set(i,{sheet:src,cell:320,portrait:portrait?await decode(portrait):src,parts:src,clips,idle,slap:slap?await decode(slap):null})
+  return phase=>{
+    const key=action==='skill'?skillKeys[i]:action==='punch'&&i===3?'attack':action
+    const label=action==='skill'?skills[i]:actions[action][0]
+    spriteFrame(n,key,phase)
+    // The same camera for all four cards, including the widest lunges.
+    const zoom=(i===0?workerSize[0]:1)/workerSize[0]
+    const sy=(i===0?workerSize[1]:1)/workerSize[0]
+    c.clearRect(0,0,660,660)
+    c.drawImage(n,330*(1-zoom),575-635*sy,660*zoom,660*sy)
+    figure.setAttribute('aria-pressed',i===selected)
+    figure.lastElementChild.textContent=names[i]+' · '+label
+    if(selected===i){
+      detail.clearRect(0,0,660,660)
+      const h=i===0?workerSize[1]/workerSize[0]:1
+      detail.drawImage(n,0,635*(1-h),660,660*h)
+      document.querySelector('h2').textContent=names[i]+' · '+label
+    }
+  }
+})
+function paint(){
+  const duration=actions[action][1]
+  const at=action==='idle'?(playing?time%duration:time):Math.min(duration,time%(duration+500))
+  const phase=action==='idle'?time:at/duration
+  renderers.forEach(draw=>draw(phase))
+  slider.max=duration
+  slider.step=action==='idle'?50:1
+  slider.value=at
+  clock.textContent=action==='idle'?(at/1000).toFixed(2)+' s':Math.round(phase*100)+'%'
+}
+Promise.all(draws).then(list=>{
+  renderers=list
+  paint()
+  setInterval(()=>{
+    const now=performance.now()
+    if(playing&&previous){time+=Math.min(now-previous,100)*speed;paint()}
+    previous=now
+  },50)
+})
+</script></html>

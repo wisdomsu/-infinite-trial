@@ -1,0 +1,17 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>M1 · 角色动作</title>
+<style>
+body{margin:0;background:#101823;display:grid;grid-template-columns:repeat(5,1fr);color:#ffda91;text-align:center;font:bold 16px/40px sans-serif}
+canvas{width:100%;border-bottom:1px solid #2e3640}
+</style>
+<body><b>待机</b><b>起手</b><b>施放</b><b>跪倒</b><b>倒地</b>
+<script src="../web/actors.js"></script>
+<script>
+rests.forEach((rest,i)=>{
+  ;[rest,windups[i],strikes[i],kneel,fallen].forEach((pose,j)=>{
+    document.body.insertAdjacentHTML('beforeend',actor(i))
+    const node=document.body.lastElementChild
+    node.dataset.state='preview'
+    renderActor(node,pose,j===0||i===2&&j<3,j>2)
+  })
+})
+</script></body></html>
