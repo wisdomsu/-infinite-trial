@@ -46,6 +46,7 @@ function put(o,k=kit){
   if(open)open.count++
   else if(k.bag.length<capacity)k.bag.push({o,count:1})
   else return false
+  if(o.type)k.hasReceivedGear=true
   return true
 }
 // Commit cap reductions immediately so re-equipping cannot restore lost resources.

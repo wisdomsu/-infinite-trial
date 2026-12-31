@@ -10,7 +10,9 @@ page=(main.root/'art/checks/chapter.html').read_text(encoding='utf8')
 
 
 setup="""
- await artReady;await new Promise(r=>setTimeout(r,100))
+ await chapterReady
+ check(chapterArt.size===22&&packs.size===4,'all graphics ready')
+ check(!document.querySelector('[onclick*=exitTrial]'),'single path')
  document.body.style.cssText='width:390px;margin:0 auto;transform:translateZ(0);height:100dvh'
  const verifyPage=async n=>{
    const img=document.querySelector('.scene'+n+' img')
@@ -57,6 +59,9 @@ setup="""
      check(document.querySelectorAll('#guide .compare>div').length>=2,'equip comparison')
      document.querySelector('#guide .primary').click()
      check(Object.keys(kit.gear).length===1,'quick equip')
+     details(index)
+     check($('rack')?.querySelector('button:enabled'),'gear visible')
+     $('sheet').close()
    }
    else $('skip').click()
  }
@@ -135,7 +140,7 @@ run('chapter-speed',setup+"""
 run('chapter-intro',setup+"""
  document.querySelector('.begin').click()
  document.querySelector('.traveler .link').click()
- check($('sheet').open,'attributes')
+ check($('sheet').open&&!$('rack'),'attributes without empty slots')
  $('sheet').close()
 """,470,800)
 run('chapter-loot',setup+"""

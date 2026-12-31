@@ -50,7 +50,8 @@ function details(i){
   if(enemy){
     html+='<h3>怪物介绍</h3><p>'+esc(a.details||a.name)+'</p>'
   }else{
-    html+='<div class="dossier">'+rack(a)+'<div><h3>基础属性</h3><div class="base">'
+    const equipment=trial?.city&&!trial.kit.hasReceivedGear?'':rack(a)
+    html+='<div class="dossier">'+equipment+'<div><h3>基础属性</h3><div class="base">'
     for(const [k,label] of Object.entries({str:'力量',agi:'敏捷',con:'体质',spi:'精神',int:'智力'})){
       html+=stat(label,a[k])
     }

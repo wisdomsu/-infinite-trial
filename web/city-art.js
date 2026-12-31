@@ -1,7 +1,7 @@
 // Keep CSS references short even when the offline page embeds the full artwork.
 const cityUrls = new Map()
 function cityPlate(id){
-  if(cityImages[id]?.startsWith("./"))return 'url("'+cityImages[id]+'")'
+  if(cityImages[id]?.startsWith("./"))cityUrls.set(id,cityImages[id])
   if(!cityUrls.has(id)){
     const bytes = Uint8Array.from(atob(cityImages[id]), char=>char.charCodeAt(0))
     const file = new Blob([bytes], {type:'image/jpeg'})

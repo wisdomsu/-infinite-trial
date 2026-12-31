@@ -31,7 +31,5 @@ assert count >= 29 and len(html.encode()) < 1500000
 assert '跳过序章' not in html and '跳过教学' not in html and '跳过战斗动画' not in html
 first = re.search(r"const introPages=\['([^']+)'", html)[1]
 html = html.replace('<title>', f'<link rel="preload" as="image" href="{first}"><title>')
-html = html.replace('configureChapter();artReady.then(()=>spaceIntro())', 'spaceIntro();configureChapter()')
-html = html.replace('img.src=bundled[url]', "img.fetchPriority='low';img.src=bundled[url]")
-html = html.replace("image.src=url", "image.fetchPriority='low';image.src=url")
+assert 'const chapterReady=loadChapter()' in html and 'exitTrial' not in html
 (site / 'index.html').write_text(html, encoding='utf8')

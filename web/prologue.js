@@ -36,7 +36,7 @@ function storyPage(location,title,text,options){
     ${storyFrame(location)}
     <div class="story"><small>${clues.join('　·　')||'灰石市　／　转运员 038'}　·　${c.points} 积分　${effects()}</small>
     <h1>${esc(title)}</h1><p>${esc(text)}</p>${options}</div>
-    <button class="link" onclick="exitTrial()">退出试炼</button></section>`
+    </section>`
   refreshActors()
   window.scrollTo(0,0)
 }
@@ -319,11 +319,6 @@ function offerUse(o){
 
 const enemyArt=new Map()
 function configureChapter(){
-  for(const [name,url] of Object.entries(enemyImages)){
-    const image=new Image()
-    image.src=url
-    enemyArt.set(name,image)
-  }
   const q=config.chapter
   config.equipment=config.equipment.filter(o=>o.theme===q.theme)
   config.item=config.item.filter(o=>o.theme===q.theme&&(!o.ref||skillBy(o.ref).theme===q.theme))
@@ -466,7 +461,6 @@ function spaceIntro(page=0){
   const alt=first?'末班地铁遇到塌方，列车脱轨。':'玻璃碎片映出无限试炼空间，腕带编号 038。'
   $('app').innerHTML=`<section class="opening">
     <div class="row"><small>序章　${page+1} / 2</small>
-      ${first?'':'<button class="link" onclick="spaceIntro(0)">上一页</button>'}
     </div>
     <div class="pageArt scene${page+1}">
       <img alt="${alt}">
@@ -475,10 +469,66 @@ function spaceIntro(page=0){
     </div>
     <button class="primary" id="${first?'turnPage':'accept'}" onclick="${first?'spaceIntro(1)':'enterIdentity(this)'}">${first?'翻页　→':'接受试炼　→　选择身份'}</button>
   </section>`
-  const image=$('app').querySelector('.pageArt img')
-  image.onload=()=>image.parentElement?.classList.add('playing')
-  image.src=introPages[page]
+  const image=chapterArt.get(introPages[page])
+  image.alt=alt
+  $('app').querySelector('.pageArt img').replaceWith(image)
+  image.parentElement.classList.add('playing')
   window.scrollTo(0,0)
+}
+
+// Keep loaded images alive between pages, including backgrounds used by CSS.
+const chapterArt=new Map()
+async function loadChapter(){
+  const app=$('app')
+  app.innerHTML=`<div class="boot"><div class="bootMark" aria-hidden="true">◇</div>
+    <small>无限试炼空间　／　038</small><h1>灰石市</h1>
+    <progress max="100" value="0" aria-label="资源加载进度"></progress>
+    <div class="row"><span role="status">正在载入试炼…</span><b>0%</b></div></div>`
+  const status=app.querySelector('[role=status]'),bar=app.querySelector('progress')
+  const timeout=setTimeout(()=>fail(),90000)
+  let failed=false
+  function fail(){
+    failed=true
+    clearTimeout(timeout)
+    status.textContent='资源加载未完成，请检查网络。'
+    if(!app.querySelector('button'))app.querySelector('.boot').insertAdjacentHTML('beforeend','<button class="primary" onclick="location.reload()">重新加载</button>')
+  }
+  try{
+    for(const id of Object.keys(cityImages))cityPlate(id)
+    const urls=[...introPages,...cityUrls.values(),...Object.values(enemyImages)]
+    let done=0
+    const actors=oldArt?0:artIds.length
+    const update=n=>{
+      if(failed)return
+      done+=n
+      bar.value=Math.floor(100*done/(urls.length+actors))
+      app.querySelector('b').textContent=bar.value+'%'
+      status.textContent=done===urls.length&&!packs.size?'正在载入角色…':'正在载入试炼…'
+    }
+    const pictures=urls.map(url=>new Promise((resolve,reject)=>{
+      const img=new Image()
+      img.onerror=reject
+      img.onload=()=>{
+        if(!img.naturalWidth)return reject()
+        chapterArt.set(url,img)
+        update(1)
+        resolve()
+      }
+      img.src=url
+    }))
+    await Promise.all([...pictures,artReady.then(()=>{
+      if(packs.size!==actors)throw Error('Incomplete character art')
+      update(actors)
+    })])
+    if(failed)return
+    clearTimeout(timeout)
+    for(const [name,url] of Object.entries(enemyImages))enemyArt.set(name,chapterArt.get(url))
+    configureChapter()
+    spaceIntro()
+  }catch(error){
+    console.error('Chapter loading failed',error)
+    fail()
+  }
 }
 function comicPanel(id,caption){
   const plate=({tracks:'metro',crash:'train',radio:'hospital',rail:'gate',band:'train',rescue:'gate',impact:'gate',flash:'hospital'})[id]||id
