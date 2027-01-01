@@ -155,7 +155,17 @@ def journey(path,data):
     return groups
 
 def chapter(path):
-    values=dict(list(load_workbook(path)['灰石市'].values)[2:])
+    book=load_workbook(path)
+    values=dict(list(book['灰石市'].values)[2:])
+    rows=list(book['灰石市招式'].values)
+    values['moves']=[]
+    for row in rows[2:]:
+        m=dict(zip(rows[1],row))
+        if m['effect'] not in (None,'流血','中毒','缓速','加固','止血') or not m['name']:
+            raise ValueError('灰石市招式错误 '+str(row))
+        if any(not isinstance(m[k],(float,int)) or m[k]<0 for k in 'cost cd power speed heal start value duration'.split()):
+            raise ValueError('灰石市招式参数错误 '+str(row))
+        values['moves'].append(m)
     for key in 'phone glass miss code solo child bus silent'.split():
         if not isinstance(values.get(key),str) or not values[key]:
             raise ValueError('灰石市剧情缺失 '+key)

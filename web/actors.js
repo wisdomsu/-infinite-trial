@@ -215,7 +215,7 @@ function fall(side){
   const tipping=[99,174,-37,-22,-65,-60,52,61,27,-65,61,56]
   const down=fallen.slice()
   down[1]-=7
-  const duration=bot?980:860
+  const duration=bot&&node.dataset.enemy?enemyDuration(node.dataset.enemy,'death'):bot?980:860
   const start=performance.now()
   return new Promise(done=>{
     let id
@@ -227,7 +227,9 @@ function fall(side){
       if(t<1)id=requestAnimationFrame(tick)
     }
     tick()
-    if(bot)node.animate([{filter:'brightness(3)'},{filter:'brightness(.6)'},{filter:'brightness(2)'},{filter:'grayscale(1)'}],{duration})
+    if(bot&&node.dataset.enemy){
+      node.animate([{filter:'brightness(1)'},{offset:.7,filter:'saturate(.76)'},{filter:'grayscale(1) brightness(.68)'}],{duration})
+    }else if(bot)node.animate([{filter:'brightness(3)'},{filter:'brightness(.6)'},{filter:'brightness(2)'},{filter:'grayscale(1)'}],{duration})
     setTimeout(()=>{cancelAnimationFrame(id);done()},duration)
   })
 }

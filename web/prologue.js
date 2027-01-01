@@ -319,6 +319,7 @@ function offerUse(o){
 
 const enemyArt=new Map()
 function configureChapter(){
+  configureMoves()
   const q=config.chapter
   config.equipment=config.equipment.filter(o=>o.theme===q.theme)
   config.item=config.item.filter(o=>o.theme===q.theme&&(!o.ref||skillBy(o.ref).theme===q.theme))
@@ -480,10 +481,6 @@ function spaceIntro(page=0){
 const chapterArt=new Map()
 async function loadChapter(){
   const app=$('app')
-  app.innerHTML=`<div class="boot"><div class="bootMark" aria-hidden="true">◇</div>
-    <small>无限试炼空间　／　038</small><h1>灰石市</h1>
-    <progress max="100" value="0" aria-label="资源加载进度"></progress>
-    <div class="row"><span role="status">正在载入试炼…</span><b>0%</b></div></div>`
   const status=app.querySelector('[role=status]'),bar=app.querySelector('progress')
   const timeout=setTimeout(()=>fail(),90000)
   let failed=false
@@ -496,34 +493,44 @@ async function loadChapter(){
   try{
     for(const id of Object.keys(cityImages))cityPlate(id)
     const urls=[...introPages,...cityUrls.values(),...Object.values(enemyImages)]
-    let done=0
     const actors=oldArt?0:artIds.length
-    const update=n=>{
+    const percent=app.querySelector('b')
+    let shown=0,last=performance.now(),ready=false,completion
+    const finished=new Promise(resolve=>{completion=resolve})
+    function animateProgress(){
       if(failed)return
-      done+=n
-      bar.value=Math.floor(100*done/(urls.length+actors))
-      app.querySelector('b').textContent=bar.value+'%'
-      status.textContent=done===urls.length&&!packs.size?'正在载入角色…':'正在载入试炼…'
+      const now=performance.now(),dt=Math.min(40,now-last)
+      last=now
+      const fraction=(chapterArt.size+packs.size)/(urls.length+actors)
+      // Smooth irregular completions. Reserve the final stretch for validation.
+      const target=ready?100:Math.min(98,4+94*fraction)
+      const step=ready?Math.max(.065,(100-shown)/160):(target-shown)/340
+      shown=Math.min(target,shown+dt*Math.min(.18,step))
+      bar.value=shown
+      percent.textContent=Math.floor(shown)+'%'
+      if(shown===100)return setTimeout(completion,60)
+      setTimeout(animateProgress,16)
     }
+    setTimeout(animateProgress,16)
     const pictures=urls.map(url=>new Promise((resolve,reject)=>{
       const img=new Image()
       img.onerror=reject
       img.onload=()=>{
         if(!img.naturalWidth)return reject()
         chapterArt.set(url,img)
-        update(1)
         resolve()
       }
       img.src=url
     }))
     await Promise.all([...pictures,artReady.then(()=>{
       if(packs.size!==actors)throw Error('Incomplete character art')
-      update(actors)
     })])
     if(failed)return
     clearTimeout(timeout)
     for(const [name,url] of Object.entries(enemyImages))enemyArt.set(name,chapterArt.get(url))
     configureChapter()
+    ready=true
+    await finished
     spaceIntro()
   }catch(error){
     console.error('Chapter loading failed',error)
@@ -567,33 +574,20 @@ function drawCityEnemy(node,key,t){
   const image=enemyArt.get(name)
   if(!image?.naturalWidth)return false
   node.dataset.enemy=name
+  if(node.closest('#guard')&&node.width===660){
+    node.width=1122
+    node.height=825
+    node.style.cssText='position:absolute;width:170%;height:125%;left:-35%;bottom:-1%;aspect-ratio:auto'
+  }
   const ctx=node.getContext('2d')
   ctx.save()
-  ctx.clearRect(0,0,660,660)
+  ctx.clearRect(0,0,node.width,node.height)
   ctx.imageSmoothingQuality='high'
   if(node.closest('.art')){
     ctx.drawImage(image,0,0,660,660)
   }else{
     const size=({滞行感染者:570,饥饿病患:566,逃逸病患:582,追猎者:600,零号携带者:660,封锁线哨兵:660,重装清道夫:660})[name]||625
-    ctx.translate(330,642)
-    ctx.scale(-1,1)
-    if(key==='death'){
-      const u=t*t
-      ctx.translate(-size*.46*u,0)
-      ctx.rotate(1.51*u)
-      ctx.globalAlpha=1-.85*u
-    }else if(key==='idle'){
-      ctx.rotate(.009*Math.sin(t*.002))
-    }else{
-      const impact=Math.sin(Math.PI*.5*Math.min(t/.43,(1-t)/.57))
-      if(key==='hit'||key==='dodge')ctx.rotate(-.16*impact)
-      else{
-        const reach=key==='punch'?45:78
-        ctx.translate(reach*impact,-Math.sin(Math.PI*t)*(key==='punch'?6:42))
-        ctx.rotate(.15*impact)
-      }
-    }
-    ctx.drawImage(image,-size/2,-size*.975,size,size)
+    enemyMotion(ctx,image,name,key,t,size)
   }
   ctx.restore()
   return true

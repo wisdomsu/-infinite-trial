@@ -34,6 +34,11 @@ button{touch-action:manipulation}
 </style>""")
     assert all(x not in s for x in ['单场测试','免费领取','switchMode','grant(','start(index)','stock()'])
     if chapter:
+        s=s.replace('正在载入角色与战场…', '''<div class="boot"><div class="bootMark" aria-hidden="true">◇</div>
+    <small>无限试炼空间　／　038</small><h1>灰石市</h1>
+    <progress max="100" value="0" aria-label="资源加载进度"></progress>
+    <div class="row"><span role="status">正在载入试炼…</span><b>0%</b></div></div>''')
+        assert '<main id="app"><div class="boot">' in s
         s=cut(s,'function exitTrial()', 'function rollRewards(')
         s=cut(s,"""${trial?'<button class="link" onclick="exitTrial()""", '</div>')
         s=s.replace('<button class="link" onclick="exitTrial()">退出试炼</button>', '')
@@ -51,7 +56,7 @@ button{touch-action:manipulation}
             path.stem: base64.b64encode(path.read_bytes()).decode('ascii')
             for path in (main.web / 'art' / 'city').glob('*.jpg')
         }
-        s=s.replace('</html>','<script>const enemyImages='+repr(enemies)+';const cityImages='+repr(city)+';const introPages='+repr(pages)+';'+'\n'+(main.web/'city-art.js').read_text(encoding='utf-8-sig')+'\n'+(main.web/'prologue.js').read_text(encoding='utf-8-sig')+'\nconst chapterReady=loadChapter()</script></html>')
+        s=s.replace('</html>','<script>const enemyImages='+repr(enemies)+';const cityImages='+repr(city)+';const introPages='+repr(pages)+';'+'\n'+(main.web/'city-art.js').read_text(encoding='utf-8-sig')+'\n'+(main.web/'city-combat.js').read_text(encoding='utf8')+'\n'+(main.web/'city-motion.js').read_text(encoding='utf8')+'\n'+(main.web/'prologue.js').read_text(encoding='utf-8-sig')+'\nconst chapterReady=loadChapter()</script></html>')
         s=s.replace('artReady.then(()=>choose())','')
         s=re.sub(r'@media\(max-width:\d+px\)', '@media screen', s)
         s=s.replace('</style>',(main.web/'prologue.css').read_text(encoding='utf8')+'</style>')

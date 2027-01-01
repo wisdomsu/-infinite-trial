@@ -284,3 +284,24 @@ body:has(#coach[open]){overflow:hidden}
 .boot progress::-webkit-progress-value{background:var(--gold)}
 .boot .row{margin:10px 0;font-size:13px;color:var(--dim)}
 .boot b{color:var(--gold)}
+
+.conditions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.condition{background:#132130;color:#ffc971;border:1px solid currentColor;border-radius:5px;padding:3px 8px;font-size:13px}
+.流血,.rage{color:#ff8278}.加固{color:#ffcc76}.中毒{color:#b6ed7b}.缓速{color:#80dcff}
+.woundTag{position:absolute;left:15%;top:25%;font-size:22px;white-space:nowrap;text-shadow:0 2px 4px #000}
+.arena #guard{top:6%}
+dialog.arrival{isolation:isolate;border:0;border-radius:0;padding:0;width:min(100vw,565px);max-width:100%;height:min(100dvh,920px);max-height:100%;background:linear-gradient(#060913ad,#13050b77,#060609),var(--place) center/cover;overflow:hidden}
+.arrival::backdrop{background:#040509ee}
+.arrival img{position:absolute;top:6%;left:0;width:100%;height:73%;object-fit:contain;filter:drop-shadow(0 0 12px #ea272b99);animation:enterZero 2.95s both;transform:scaleX(-1)}
+.breach{position:absolute;inset:0;background:repeating-conic-gradient(from 8deg at 48% 42%,transparent 0 5deg,#f34b361e 5.3deg 5.5deg),radial-gradient(ellipse at 52% 46%,#dd1b17ad,transparent 68%);animation:redPulse 1.4s ease-out 2}
+.rips i{position:absolute;top:30%;left:-25%;height:6px;width:155%;background:#ffefce;box-shadow:0 0 9px 4px #f52520;transform:rotate(-35deg);animation:rake .51s .85s both}
+.rips i:nth-child(2){top:39%;animation-delay:.93s}.rips i:last-child{top:48%;animation-delay:1s}
+.bossName{position:absolute;left:0;bottom:9%;width:100%;padding:18px 0;background:linear-gradient(95deg,#0000,#12090ddd,#0000);text-align:center;animation:stamp .42s 1.15s both}
+.bossName small{color:#ff9070;letter-spacing:4px}
+.bossName strong{display:block;font:bold italic clamp(35px,10vw,54px)/1.6 serif;letter-spacing:5px;color:ivory;text-shadow:4px 4px #9c1616}
+.bossName span{font-size:14px}
+@keyframes enterZero{0%{filter:brightness(0);transform:scale(-.66,.66) translateY(10%)}27%{filter:brightness(.08)}36%{filter:brightness(2);transform:scale(-1.21,1.21)}41%{transform:scale(-1,1) translateX(-2%)}50%,89%{opacity:1;transform:scale(-1,1)}100%{transform:scale(-1.15,1.15);opacity:0}}
+@keyframes redPulse{0%{opacity:0}60%{opacity:1}100%{opacity:.35}}
+@keyframes rake{0%{clip-path:inset(0 0 0 100%)}37%{clip-path:inset(0)}100%{opacity:0;clip-path:inset(0 100% 0 0)}}
+@keyframes stamp{from{opacity:0;transform:translateY(22px) scale(1.38)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.arrival *{animation:none!important}.rips{display:none}}

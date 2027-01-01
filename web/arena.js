@@ -11,8 +11,22 @@ function arena(i,p,e,settled){
 async function animateMove({side,name,value,p,e,skill},preview=null){
   const motion=side==='hero'&&p?.move?.name===name?({301:'大力重击',302:'扇巴掌',303:'吃零食'}[p.move.id]||name):name
   const source=$(side),enemy=side==='guard',stage=source.parentElement
+  if(skill?.tick){
+    const meter=stage.querySelector((enemy?'.enemy':'.ally')+' .meter')
+    const a=enemy?e:p
+    meter.previousElementSibling.textContent='HP　'+a.hp+' / '+a.maxHP
+    meter.firstElementChild.style.width=100*a.hp/a.maxHP+'%'
+    const tag=document.createElement('b')
+    tag.className='woundTag'
+    tag.textContent=name+' '+value
+    tag.style.color=name==='流血'?'#ff7971':'#b6fb72'
+    source.append(tag)
+    await tag.animate([{transform:'translateY(0)'},{transform:'translateY(-32px)',opacity:0}],650).finished
+    tag.remove()
+    return
+  }
   const heal=value.startsWith('+'),miss=value==='避开'
-  const heavy=motion==='大力重击',slap=motion==='扇巴掌',leap=!heal&&['猛扑','破门重撞','侵蚀撕咬','疾袭'].includes(name)
+  const heavy=['碎门摆拳','犀角冲锋','大力重击'].includes(motion),slap=motion==='扇巴掌',leap=!heal&&['猛扑','破门重撞','侵蚀撕咬','疾袭','割喉突袭','异变裂爪','终末毒爪'].includes(name)
   const target=heal?source:$(enemy?'hero':'guard')
   const equipped=+source.dataset.weapon||0
   const action=skill??(p?.basic?.name===name?p.basic:[p?.move,...p?.extra||[]].find(s=>s?.name===name))
@@ -21,9 +35,12 @@ async function animateMove({side,name,value,p,e,skill},preview=null){
   const weapon=equipped
   const armed=!enemy && !heal && !slap && packs.get(role)?.cell===320
   const kind=plan?.clip||armed && (action?.magicrate>0 && action.kind!=='普攻'?'cast':({201:'shoot',202:'cut',203:'cast'})[weapon])
-  const ranged=plan?!plan.close:kind==='shoot'||kind==='cast'
-  const color=plan?plan.color:kind==='cast'?'#5efaff':kind==='cut'?'#ffcb70':heal?'#66ffc0':miss?'#8deaff':slap?'#ff65aa':enemy?'#ff6442':'#ffbd38'
-  const duration=(preview?.slow?2:1)*(plan?plan.length:kind?(kind==="cast"?1100:kind==="cut"?670:840):heavy||leap?1080:heal||slap?940:690)
+  const monster=enemy&&typeof enemyDuration==='function'&&cityBones[e.name]
+  const spray=monster&&name==='腐蚀喷淋'
+  const ranged=spray||(plan?!plan.close:kind==='shoot'||kind==='cast')
+  const tint=enemy&&({中毒:'#adf549',流血:'#ff364b',缓速:'#72dcff',加固:'#ffbf47'})[skill?.effect]
+  const color=tint?tint:plan?plan.color:kind==='cast'?'#5efaff':kind==='cut'?'#ffcb70':heal?'#66ffc0':miss?'#8deaff':slap?'#ff65aa':enemy?'#ff6442':'#ffbd38'
+  const duration=(preview?.slow?2:1)*(monster?enemyDuration(e.name,skill?'punch':'attack'):plan?plan.length:kind?(kind==="cast"?1100:kind==="cut"?670:840):heavy||leap?1080:heal||slap?940:690)
   const canvas=document.createElement('canvas')
   canvas.className='fx'
   stage.append(canvas)
@@ -61,7 +78,7 @@ async function animateMove({side,name,value,p,e,skill},preview=null){
     motion.cancel()
   }
   if(react){
-    if(!ranged)await travel('none',contact,kind==='cut'?110:140)
+    if(!ranged&&!monster)await travel('none',contact,kind==='cut'?110:140)
     const recoil=Math.sign(dx)*Math.min(16,Math.abs(dx)*.12,room)
     if(plan){
       const kicks=plan.hits.flatMap((ms,j)=>{
@@ -124,6 +141,10 @@ async function animateMove({side,name,value,p,e,skill},preview=null){
       }
       return
     }
+    if(monster&&!spray){
+      const [tx,ty]=enemyTravel(e.name,clip,t,dx,dy,source.offsetWidth)
+      source.style.transform='translate('+tx+'px,'+ty+'px)'
+    }
     if(!spriteFrame(body,clip,t)){
       if(heavy||slap||heal||leap)paintCast(body,t,heal)
       else if(+body.dataset.kind===2 && clip==='punch')paintRest(body,0)
@@ -132,10 +153,12 @@ async function animateMove({side,name,value,p,e,skill},preview=null){
     else if(react && t>=.43)spriteFrame(victim,'hit',(t-.43)/.57)
     c.clearRect(0,0,w,h)
     const u=Math.max(0,(t-.43)/.57)
+    if(spray)acidStream(c,sx-source.offsetWidth*.29,sy-source.offsetHeight*.12,x,y,t,r)
+    if(enemy&&skill?.start&&u>0)paintEnemyImpact(c,name,x,y,r,u,color)
     if(kind)weaponFX(c,kind,weapon,t,point,x,y,r,body.aim)
     c.save()
     c.translate(x,y)
-    if(kind&&!u){
+    if((kind||monster)&&!u){
       // Wind-up and projectile are anchored to the weapon.
     }else if(!u&&!heal){
       // Converging charge lines, followed by the motion trail.
@@ -212,7 +235,7 @@ async function animateMove({side,name,value,p,e,skill},preview=null){
     }
     c.restore()
     const middle=w/2
-    if(t<(ranged ? .30 : .52))text(name,middle,h*.51,heavy?29:23,color)
+    if(t<(ranged ? .30 : .52))text(name,monster?w*.74:middle,h*(monster?.23:.51),heavy?29:23,color)
     if(u>0)revealHP()
     if(u>0)text(value,Math.max(90,Math.min(w-90,x)),Math.max(34,y-10-u*54),value.length>6?18:29,color)
   }
@@ -244,7 +267,7 @@ async function animateMove({side,name,value,p,e,skill},preview=null){
   })
   // Both poses have been reset before the first return frame.
   if(react){
-    if(!ranged)await travel(contact,'none',170)
+    if(!ranged&&!monster)await travel(contact,'none',170)
     source.style.transform=''
   }
   source.style.zIndex=''

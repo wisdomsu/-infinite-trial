@@ -50,7 +50,10 @@ setup="""
      check(fight.p.mp===before&&fight.n===1,'snack practice')
    }else await practice()
    document.querySelector('#guide button')?.click()
-   while(!fight.over)document.querySelector('.punch').click()
+   while(!fight.over){
+   if($('guide')?.innerText.includes('特殊状态'))$('guide').querySelector('button').click()
+   document.querySelector('.punch').click()
+ }
    check(document.querySelector('.trial-result')&&document.querySelector('.arena'),'reward overlay')
    check($('guide')?.querySelector('.compare'),'gear diagram')
    $('guide').querySelector('button').click()
@@ -112,7 +115,10 @@ run('chapter-bypass',setup+"""
  $('engage').click()
  check($('coach')?.open,'first battle after bypass')
  await practice()
- while(!fight.over)document.querySelector('.punch').click()
+ while(!fight.over){
+   if($('guide')?.innerText.includes('特殊状态'))$('guide').querySelector('button').click()
+   document.querySelector('.punch').click()
+ }
  check(trial.city.points===config.chapter.normalPoints&&trial.offers.every(o=>o.type),'delayed first reward')
  trialResult()
  check(trial.city.points===config.chapter.normalPoints,'no double points')
@@ -153,7 +159,10 @@ run('chapter-loot',setup+"""
  await new Promise(r=>setTimeout(r,80))
  document.querySelector('#coach .focusTarget').click()
  check(fight.p.mp===mp-fight.p.move.cost&&!$('coach'),'first cast')
- while(!fight.over)document.querySelector('.punch').click()
+ while(!fight.over){
+   if($('guide')?.innerText.includes('特殊状态'))$('guide').querySelector('button').click()
+   document.querySelector('.punch').click()
+ }
  const popup=document.querySelector('.trial-result')
  check(popup.scrollWidth<=popup.clientWidth&&popup.getBoundingClientRect().right<=document.body.getBoundingClientRect().right,'loot width '+[innerWidth,popup.scrollWidth,popup.clientWidth,popup.getBoundingClientRect().right])
  check(getComputedStyle(document.querySelector('.trial-result')).position==='fixed','overlay')

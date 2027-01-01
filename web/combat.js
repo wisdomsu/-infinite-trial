@@ -31,6 +31,7 @@ function recoverHP(a,amount){
 class Fight {
   constructor(data,index,random=Math.random,emit=()=>{}) {
     this.emit=emit
+    this.notices=[]
     this.p=unit(data,data.角色[index])
     this.e=unit(data,data.敌人[0])
     this.random=random
@@ -42,6 +43,44 @@ class Fight {
     this.log((this.first?this.p:this.e).name+' 先手')
   }
   get over(){return !this.p.hp||!this.e.hp}
+  inflict(a,b,s){
+    if(!s?.effect)return
+    const {effect:key,value,duration}=s
+    if(key==='止血'){
+      if(a.states)delete a.states.流血
+      return
+    }
+    const target=key==='加固'?a:b
+    if(!target.hp)return
+    const states=target.states??={}
+    // Changes to agility only take effect between rounds.
+    if(key==='加固'&&!states[key])target.armorBase=target.defPhys
+    if(key==='缓速'&&!states[key])target.speedBase=target.agi
+    states[key]={value,since:states[key]?.since??this.n,until:this.n+duration}
+    if(key==='加固')target.defPhys=target.armorBase+value
+    this.log(target.name+' · '+key+' '+duration+' 轮')
+    if(target===this.p)this.notices.push(s)
+  }
+  wound(a,key){
+    const effect=a.states?.[key]
+    if(!effect||this.over)return
+    const loss=Math.min(a.hp,effect.value)
+    a.hp-=loss
+    this.stats[a===this.p?'taken':'dealt']+=loss
+    this.log(a.name+' · '+key+' −'+loss)
+    this.emit(a,key,'−'+loss,this,{tick:true})
+  }
+  finishStates(a){
+    if(!a.states)return
+    if(a.states.中毒?.since<this.n)this.wound(a,'中毒')
+    for(const [key,e] of Object.entries(a.states)){
+      if(e.until<=this.n){
+        delete a.states[key]
+        if(key==='加固')a.defPhys=a.armorBase
+        if(key==='缓速')a.agi=a.speedBase
+      }else if(key==='缓速')a.agi=Math.max(1,a.speedBase-e.value)
+    }
+  }
   log(msg){
     this.logs.unshift('R'+this.n+'　'+msg)
     if(this.logs.length>60)this.logs.pop()
@@ -72,7 +111,10 @@ class Fight {
         a.mp+=mp
         this.log(a.name+' · '+name+' 恢复 '+hp+' HP / '+mp+' MP')
         this.emit(a,name,mp?'+'+hp+' HP / +'+mp+' MP':'+'+hp,this,s)
-        if(!s.damage&&!s.attackrate&&!s.magicrate&&!s.speed)return
+        if(!s.damage&&!s.attackrate&&!s.magicrate&&!s.speed){
+          this.inflict(a,b,s)
+          return
+        }
       }
       if(!s.kind&&s.heal){
         const gain=recoverHP(a,healing(a,s))
@@ -85,6 +127,7 @@ class Fight {
       if(this.random()<chance(b,a)){
         this.log(b.name+' 闪躲成功，避开'+name)
         this.emit(a,name,'避开',this,a.basic)
+        this.wound(a,'流血')
         return
       }
       this.log(b.name+' 闪躲失败')
@@ -105,11 +148,22 @@ class Fight {
     this.stats[a===this.p?"dealt":"taken"]+=Math.min(b.hp,hit)
     b.hp=round(Math.max(0,b.hp-hit))
     this.log(a.name+' · '+name+'　造成 '+hit+' 伤害')
+    this.inflict(a,b,s)
     this.emit(a,name,(attempted?'闪躲失败 −':'−')+hit,this,s||a.basic)
+    this.wound(a,'流血')
+    if(b===this.e&&b.hp&&b.phaseMove&&b.hp<=b.maxHP/2){
+      b.move=b.phaseMove
+      b.phaseMove=null
+      b.ready=this.n
+      b.enraged=true
+      this.log('零号携带者狂化 · 终末毒爪')
+    }
   }
   enemy(){
     for(let i=0;i<turns(this.e,this.p)&&!this.over;i++){
-      this.resolve(this.e,this.p,this.canCast(this.e)&&this.random()<.5?'skill':'punch')
+      const s=this.e.move
+      const cast=this.canCast(this.e)&&(s.start?this.n>=s.start&&(!s.heal||this.e.hp<this.e.maxHP):this.random()<.5)
+      this.resolve(this.e,this.p,cast?'skill':'punch')
     }
   }
   play(action){
@@ -125,6 +179,10 @@ class Fight {
     if(this.over||--this.left>0)return
     if(this.first)this.enemy()
     if(this.over)return
+    for(const a of [this.p,this.e]){
+      this.finishStates(a)
+      if(this.over)return
+    }
     for(const a of [this.p,this.e]){
       const gain=recoverHP(a,a.regen)
       if(a===this.p){this.stats.hp+=gain;this.stats.mp+=Math.min(a.maxMP-a.mp,a.mana)}

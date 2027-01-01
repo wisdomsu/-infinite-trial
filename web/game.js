@@ -74,7 +74,7 @@ function details(i){
 let frames=[]
 function capture(actor,name,value,f,skill){
   if(value==='闪躲')return // Arm only. The incoming punch carries the result.
-  frames.push({side:actor===f.p?'hero':'guard',name,value,skill,p:{...f.p},e:{...f.e},n:f.n,logs:f.logs.slice()})
+  frames.push({side:actor===f.p?'hero':'guard',name,value,skill,p:{...f.p,states:{...f.p.states}},e:{...f.e,states:{...f.e.states}},n:f.n,logs:f.logs.slice()})
 }
 function start(i){
   index=i
@@ -96,6 +96,7 @@ function draw(frame){
   let html=`<div class="row title"><h2>第 ${f.n} 轮　${frame?esc(frame.name):f.over?(p.hp?'挑战胜利':'挑战失败'):'剩余 '+f.left+' / '+turns(p,e)+' 动'}</h2>
     ${trial?'<button class="link" onclick="exitTrial()">退出试炼</button>':'<button class="link" onclick="choose()">重选身份</button>'}</div>
     ${arena(index,p,e,!frame)}`
+  if(trial?.city&&!f.over)html+=conditionBar(f)
   if(f.over)html+=trial?result:'<button class="primary title" onclick="start(index)">再战一次</button>'
   else{
     const act=(key,label,desc,disabled=false,q="")=>`<button class="action ${key} q${q}" onclick="play('${key}')" ${disabled?'disabled':''}>${esc(label)}<small>${desc}</small></button>`
@@ -149,6 +150,10 @@ async function replay(before){
   }
   frames=[]
   draw()
+  if(trial?.city&&!fight.over){
+    const notice=fight.notices.splice(0)[0]
+    if(notice)teachCondition(notice,false)
+  }
 }
 async function sync(){
   try{

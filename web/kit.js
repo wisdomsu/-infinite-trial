@@ -85,6 +85,7 @@ function learn(i,pos,done=workshop){
   kit.moves[pos??kit.moves.length]=s
   consume(i)
   done()
+  if(trial?.city&&s.effect)teachCondition(s,true)
 }
 function grant(i){
   if(trial)return

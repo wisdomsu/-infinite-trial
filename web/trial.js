@@ -58,7 +58,8 @@ function enterStage(){
   const foe=stageOpponent(trial.position)
   fight=new Fight({...data,敌人:[foe]},index,Math.random,capture)
   replay()
-  if(trial.city)teachBattle()
+  if(trial.city&&fight.e.phaseMove&&!instantTrial)bossArrival()
+  else if(trial.city)teachBattle()
 }
 function trialHeading(){
   if(trial.city)return cityHeading()
