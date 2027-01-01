@@ -29,9 +29,9 @@
 .rooms .path:enabled small,.rooms .notice{color:#82e7c5}
 .rooms .primary{width:100%;margin:14px 0 6px}
 
-.location{aspect-ratio:2;background:var(--place) center/cover;border-radius:10px;position:relative;margin:12px 0}
+.location{aspect-ratio:2;background:var(--place);background-position:center;background-size:cover;border-radius:10px;position:relative;margin:12px 0}
 .location b{position:absolute;bottom:10px;left:10px;background:#091625cf;padding:3px 12px;border-left:3px solid var(--gold);font-size:16px}
-.arena{background:linear-gradient(#08162933,#08162945),var(--place) center/cover}
+.arena{background:linear-gradient(#08162933,#08162945),var(--place);background-position:center;background-size:cover}
 .arena .skyline,.arena .floor{display:none}
 .rooms .path span{margin:0 auto 0 10px;font-size:15px;color:inherit}
 .rooms .path small{max-width:50%}
@@ -68,7 +68,7 @@
 .tree .dest strong{border:none;padding:5px;background:none;color:#fff;font-size:15px}
 .dest small{display:block}.dest p{padding:6px;line-height:1.4;min-height:48px}
 .dest{height:100%}.atlas summary{color:var(--dim);font-size:13px}
-body:has(.journey,.kit){background:linear-gradient(#08131e60,#070f1de8),var(--place) center/cover fixed}
+body:has(.journey,.kit){background:linear-gradient(#08131e60,#070f1de8),var(--place);background-position:center;background-size:cover;background-attachment:fixed}
 .journey{max-width:590px;background:#0b1724ed;padding:10px;margin:6px auto}
 .traveler{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.45}
 .traveler>div{flex:1}
@@ -160,12 +160,12 @@ body:has(.ending){overflow:hidden}
 .comic{padding:6px;background:#060e19;border:0}
 .strip{position:relative;margin:4px 0;overflow:hidden;border:1px solid #627378}
 .strip b{position:absolute;bottom:6px;left:7px;padding:3px 9px;background:#f0e6ce;color:#111824;font-size:13px;transform:skew(-5deg)}
-.crash{height:clamp(100px,16dvh,170px);background:linear-gradient(105deg,#900b1a90,transparent),var(--train) center/cover}
+.crash{height:clamp(100px,16dvh,170px);background:linear-gradient(105deg,#900b1a90,transparent),var(--train);background-position:center;background-size:cover}
 .crash:after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 38deg at 49% 54%,#fff9 0 .45deg,transparent .6deg 8deg);mask-image:radial-gradient(transparent 35%,#000)}
 .crash em{position:absolute;top:10%;right:9%;font:bold italic 36px serif;color:white;transform:rotate(-11deg);text-shadow:3px 4px #ac2635}
 .void{display:block;width:100%}
 .threshold{clip-path:polygon(0 0,100% 4%,100% 96%,0 100%)}
-.mission{height:clamp(95px,15dvh,165px);background:var(--gate) center/cover}
+.mission{height:clamp(95px,15dvh,165px);background:var(--gate);background-position:center;background-size:cover}
 .mission b{background:#06131dec;color:#a2ffe6;font-size:16px}
 .brief,.returned{padding:12px}
 .comic small,.score{color:#ffcf78!important}
@@ -202,7 +202,7 @@ body:has(#coach[open]){overflow:hidden}
 .focusTarget{position:absolute;outline:3px solid #ffe397;box-shadow:0 0 30px #ffc35280;background:#233949;color:#fff}
 .focusTarget.link{padding:0;font-size:12px}
 .shot{background:#050913;height:clamp(125px,21dvh,215px);isolation:isolate}
-.shot:before{content:'';position:absolute;inset:-4%;background:var(--scene) center/cover;z-index:-1}
+.shot:before{content:'';position:absolute;inset:-4%;background:var(--scene);background-position:center;background-size:cover;z-index:-1}
 .shot .void,.inkLayer{display:block;width:100%;height:100%}
 .shot .void{background:#0a1423}
 .shot-crash:before{filter:sepia(1) saturate(6) hue-rotate(318deg)}
@@ -290,7 +290,7 @@ body:has(#coach[open]){overflow:hidden}
 .流血,.rage{color:#ff8278}.加固{color:#ffcc76}.中毒{color:#b6ed7b}.缓速{color:#80dcff}
 .woundTag{position:absolute;left:15%;top:25%;font-size:22px;white-space:nowrap;text-shadow:0 2px 4px #000}
 .arena #guard{top:6%}
-dialog.arrival{isolation:isolate;border:0;border-radius:0;padding:0;width:min(100vw,565px);max-width:100%;height:min(100dvh,920px);max-height:100%;background:linear-gradient(#060913ad,#13050b77,#060609),var(--place) center/cover;overflow:hidden}
+dialog.arrival{isolation:isolate;border:0;border-radius:0;padding:0;width:min(100vw,565px);max-width:100%;height:min(100dvh,920px);max-height:100%;background:linear-gradient(#060913ad,#13050b77,#060609),var(--place);background-position:center;background-size:cover;overflow:hidden}
 .arrival::backdrop{background:#040509ee}
 .arrival img{position:absolute;top:6%;left:0;width:100%;height:73%;object-fit:contain;filter:drop-shadow(0 0 12px #ea272b99);animation:enterZero 2.95s both;transform:scaleX(-1)}
 .breach{position:absolute;inset:0;background:repeating-conic-gradient(from 8deg at 48% 42%,transparent 0 5deg,#f34b361e 5.3deg 5.5deg),radial-gradient(ellipse at 52% 46%,#dd1b17ad,transparent 68%);animation:redPulse 1.4s ease-out 2}
