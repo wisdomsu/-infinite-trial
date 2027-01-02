@@ -166,7 +166,7 @@ def chapter(path):
         if any(not isinstance(m[k],(float,int)) or m[k]<0 for k in 'cost cd power speed heal start value duration'.split()):
             raise ValueError('灰石市招式参数错误 '+str(row))
         values['moves'].append(m)
-    for key in 'phone glass miss code solo child bus silent'.split():
+    for key in 'brief busWait busCrash busGone rescue phone glass miss code solo child bus silent'.split():
         if not isinstance(values.get(key),str) or not values[key]:
             raise ValueError('灰石市剧情缺失 '+key)
     for key in 'crankStrength refund agi slow patient costPercent heavy slap snack gunAtk gunSpeed bladeAtk bladePierce magicRate magicMP hp1 hp2 hp3 hp4 hp5 hp6 hp7 hp8'.split():

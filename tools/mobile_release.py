@@ -35,7 +35,7 @@ button{touch-action:manipulation}
     assert all(x not in s for x in ['单场测试','免费领取','switchMode','grant(','start(index)','stock()'])
     if chapter:
         s=s.replace('正在载入角色与战场…', '''<div class="boot"><div class="bootMark" aria-hidden="true">◇</div>
-    <small>无限试炼空间　／　038</small><h1>灰石市</h1>
+    <small>无限试炼空间</small><h1>灰石市</h1>
     <progress max="100" value="0" aria-label="资源加载进度"></progress>
     <div class="row"><span role="status">正在载入试炼…</span><b>0%</b></div></div>''')
         assert '<main id="app"><div class="boot">' in s
@@ -47,7 +47,9 @@ button{touch-action:manipulation}
         s=s.replace('生化末日　/　好友试玩','灰石市 · 北门撤离').replace(' MP',' 法力').replace('BOSS战斗','首领战斗')
         pages = ['data:image/png;base64,' + base64.b64encode(
             (main.web / 'art' / 'intro' / name).read_bytes()).decode('ascii')
-            for name in ('page1.png', 'page2.png')]
+            for name in ('page1.png', 'page2.png', 'P001-space.png',
+                         'P002-worlds.png', 'P003-city.png', 'P004-descent.png',
+                         'H001-ward.png', 'H002-departure.png')]
         enemies = {
             path.stem: 'data:image/png;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
             for path in (main.web / 'art' / 'enemies').glob('*.png')

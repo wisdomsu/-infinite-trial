@@ -27,16 +27,23 @@ function scene(id){
 function storyPage(location,title,text,options){
   const a=preview(index),c=trial.city
   const bar=(label,v,max)=>`<div class="vital"><i style="width:${100*v/max}%"></i><b>${label}　${v} / ${max}</b></div>`
-  const clues=[c.clue==='glass'?'缺耳兔':c.clue==='phone'?'红围巾':'',c.flags.has('key')?'库房钥匙':'',c.unlocked?'车尾已开':'',c.code?'全车指令':''].filter(Boolean)
+  const clues=[c.step<7?(c.clue==='glass'?'手电':c.clue==='phone'?'对讲机':''):'',c.flags.has('key')?'库房钥匙':'',c.unlocked?'应急窗已开':'',c.code?'通行卡':''].filter(Boolean)
   $('app').innerHTML=`<section class="chapter journey">
     <div class="traveler"><button onclick="details(index)" aria-label="查看属性">${portrait(index)}</button>
     <div><b>${esc(a.name)}</b>　<small>敏捷 ${a.agi}</small>${bar('生命',a.hp,a.maxHP)}${bar('法力',a.mp,a.maxMP)}</div>
     <button class="link" onclick="details(index)">◈<br>属性</button>
     ${trial.phase==='warning'?'':'<button class="link" onclick="openPack()">▣<br>背包</button>'}</div>
+    <div class="northGoal">${opening||atBus(c)&&c.departure<2?'当前目标　赶上撤离车':'主线　活着穿过北门'}${c.help&&c.step<13?'<small>支线　营救乘客</small>':''}</div>
     ${storyFrame(location)}
-    <div class="story"><small>${clues.join('　·　')||'灰石市　／　转运员 038'}　·　${c.points} 积分　${effects()}</small>
+    <div class="story"><small>${clues.join('　·　')||'灰石市'}　·　${c.points} 积分　${effects()}</small>
     <h1>${esc(title)}</h1><p>${esc(text)}</p>${options}</div>
     </section>`
+  const strip=$('app').querySelector('.wardPanel')
+  if(strip){
+    const img=chapterArt.get(introPages[introScenes.length+Number(strip.dataset.sheet)])
+    img.alt=strip.dataset.alt
+    strip.appendChild(img)
+  }
   refreshActors()
   window.scrollTo(0,0)
 }
@@ -64,7 +71,7 @@ const area=id=>config.city.areas.find(a=>a.id===id)
 function initCity(){
   paintRegion('hospital')
   trial.kit.effects=[]
-  trial.city={points:0,shown:new Set(),here:'hospital',path:['市立医院'],events:new Map(),flags:new Set(),step:0}
+  trial.city={points:0,shown:new Set(),here:'hospital',path:['市立医院'],events:new Map(),flags:new Set(),step:0,departure:0}
 }
 function cityStage(pos){
   const c=trial.city
@@ -76,20 +83,19 @@ function cityHeading(){
 }
 function travelTo(step,j){
   const c=trial.city
-  if(trial.phase!=='map'||step!==c.step)return
+  if(trial.phase!=='map'||step!==c.step||atBus(c)||needsAnswer(c))return
   const dest=routeChoices(c)[j]
   if(dest?.action==="armory"&&!c.flags.has("key"))return
   if(!dest)return
   c.step++
   c.echo=''
   const q=config.chapter
-  if(c.step===1)c.echo=j?'接警簿上有一条没写完的记录：司机失去意识，车辆正在滑向河底。':'司机的信箱里有一张盖过章的转运路线单。'
-  if(c.step===7){
+  if(c.step===7&&c.help){
     c.unlocked=c.clue===(j?'glass':'phone')
     c.echo=q[c.unlocked?c.clue:'miss']
   }
-  if(c.step===11&&!j){c.code=true;c.echo=q.code}
-  if(c.step===13)c.broadcast=!!j
+  if(c.step===11&&c.help&&!j){c.code=true;c.echo=q.code}
+  if(c.step===13)c.broadcast=c.help&&!!j
   if(c.step===14)c.ending=!c.broadcast?'solo':c.code?'bus':c.unlocked?'child':'silent'
   c.here=dest.region
   c.dest=dest
@@ -150,9 +156,37 @@ function returnPack(){
 function backdrop(id){
   return `<div class="location bg-${id}"><b>${esc(area(id).name)}</b></div>`
 }
+const needsAnswer=c=>c.step===6&&c.help===undefined
+function answerRescue(help){
+  const c=trial.city
+  if(trial.phase!=='map'||!needsAnswer(c))return
+  c.help=help
+  showCity()
+}
+const departureBeats=[
+  ['busWait','还差两步','伸手抓住林岚'],
+  ['busCrash','横冲而来的救护车','避开火焰'],
+  ['busGone','北门见','沿黄色箭头出发']
+]
+function atBus(c){
+  return !opening&&trial.phase==='map'&&c.step===0&&c.departure<departureBeats.length
+}
+function leaveHospital(beat){
+  const c=trial.city
+  if(!atBus(c)||c.departure!==beat)return
+  c.departure++
+  showCity()
+}
 function showCity(){
   const c=trial.city,a=preview(index)
   trial.phase='map'
+  if(atBus(c)){
+    const [key,title,action]=departureBeats[c.departure]
+    return storyPage('市立医院',title,config.chapter[key],
+      `<button id="busNext" class="primary path" onclick="leaveHospital(${c.departure})">${action}　→</button>`)
+  }
+  if(needsAnswer(c))return storyPage(c.path.at(-1),'求救广播',config.chapter.rescue,
+    '<button class="path" id="help" onclick="answerRescue(true)">回应林岚，沿途设法救人</button><button class="path" id="decline" onclick="answerRescue(false)">关掉广播，只管自己撤离</button>')
   const options=routeChoices(c)
   const routes=options.map((d,j)=>{
     const locked=d.action==='armory'&&!c.flags.has('key')
@@ -161,11 +195,11 @@ function showCity(){
       ${backdrop(d.region)}<strong>${esc(d.place)}</strong><small>${kind} →</small><p>${esc(d.hint)}</p></button></div>`
   }).join('')
   const required=config.chapter.crankStrength
-  const crank=c.step===9&&!c.unlocked?`<p>救护站的远程解锁杆锈死了。扳动它，就能替小满打开车尾逃生锁。</p><button class="path" onclick="turnCrank()" ${a.str<required?'disabled':''}>扳动车尾备用开关 · 力量 ${a.str} / ${required}</button>`:''
-  const memory=c.step===6?(c.clue==='glass'?'你记得车窗上那只缺耳朵的兔子。':'你记得小满在留言里提过妈妈织的红围巾。'):''
-  const plan=c.step===12?(c.code?'你有全车指令，能从广播亭解除闭锁。':c.unlocked?'车尾已解锁，广播能把小满引到后门。':'车门仍然锁着，广播未必能救出他们。'):''
-  const final=c.step===13?({solo:'你选择单人转运，车厢会留在城里。',bus:'你调好频道，准备呼叫林岚，带所有人离开。',child:'你把小满叫到车尾，准备接她出来。',silent:'你决定用广播逐个呼叫乘客，哪怕无人回应。'})[c.broadcast?(c.code?'bus':c.unlocked?'child':'silent'):'solo']:''
-  storyPage(c.path.at(-1),['寻找失踪的末班车','追踪小满的信号','取回解锁指令','谁能离开灰石市'][Math.floor(c.step/4)],
+  const crank=c.step===9&&c.help&&!c.unlocked?`<p>救护站的远程解锁杆锈死了。扳动它，就能替小满打开车尾应急窗。</p><button class="path" onclick="turnCrank()" ${a.str<required?'disabled':''}>扳动车尾备用开关 · 力量 ${a.str} / ${required}</button>`:''
+  const memory=!c.help?'':c.step===6?(c.clue==='glass'?'你有手电。上小区楼顶，就能给小满照亮车尾的开窗拉环。':'带对讲机去站长值班室，接上中继台就能教小满开窗。'):c.step===10?'林岚喊道：“样品转运室有通行卡！带到广播亭，就能打开整辆车的门。”':''
+  const plan=c.help&&c.step===12?(c.code?'去广播亭刷卡，能救出全车人。':c.unlocked?'去广播亭指引小满钻出应急窗，只能救她一个。':'你没有通行卡，应急窗也没开。只靠喊话，恐怕救不了人。'):''
+  const final=c.step===13&&c.broadcast?(c.code?'你插入通行卡。广场上传来车门解锁的声音。':c.unlocked?'“小满，往车尾走！我在窗外接你！”':'你呼叫了三遍，频道里只有杂音。'):''
+  storyPage(c.path.at(-1),['沿黄箭头北上','穿过街区','寻找物资','沿路北上','绕过路障','突破封锁线','前往天桥','渡河','抵达北岸','穿过消杀区','接近广场','穿过车队','最后的岔路','冲出北门'][c.step],
     [c.echo,options[0].departure,memory,plan,final].filter(Boolean).join('\n'),`${crank}<div class="fork">${routes}</div>`)
   for(const el of document.querySelectorAll('.dest'))el.style.setProperty('--place',cityPlate(el.dataset.go))
   window.scrollTo(0,0)
@@ -335,7 +369,7 @@ function configureChapter(){
 }
 function endingPanel(title){
   const c=trial.city
-  const [name,text]=c.ending&&fight.p.hp?config.chapter[c.ending].split('｜'):['信号中断','你倒在了'+c.path.at(-1)+'。电台里，林岚还在一遍遍叫你的号码。']
+  const [name,text]=c.ending&&fight.p.hp?config.chapter[c.ending].split('｜'):['信号中断','你倒在了'+c.path.at(-1)+'。北门在远处缓缓合拢。']
   return '<section class="trial-result ending"><div class="location"><b>'+title+' · '+trial.wins+' 胜</b></div><h1>'+esc(name)+'</h1><p>'+esc(text)+'</p>'+settlement(c)+'<button class="primary" id="restart" onclick="returnSpace()">'+(fight.p.hp?'返回无限试炼空间':'重新开始')+'</button><details><summary>查看本局战绩与构筑</summary>'+trialReport()+'</details></section>'
 }
 
@@ -353,7 +387,10 @@ function showLesson(auto=false){
 
 
 function routeChoices(c){
-  return config.journey[c.step].map(d=>d.action==='armory'&&!c.flags.has('key')?
+  return config.journey[c.step].map(d=>!c.help&&d.place==='救援广播亭'?
+    {...d,place:'北门岗亭',hint:'正面突围，夺取物资',story:'岗亭里的警报突然响起。感染者循声扑向岗亭，堵住了你面前的路。'}:
+    !c.help&&d.place==='样品转运室'?{...d,story:'你刚跨过调度台，一只戴着厚手套的巨掌就砸碎了桌面。'}:
+    d.action==='armory'&&!c.flags.has('key')?
     {...d,place:'警局值班室',action:'police',hint:'库门上锁，翻找值班室',story:'一束手电光从门下扫过。门内有人压低声音问你是谁。'}:d)
 }
 function freshDrop(pool,k){
@@ -450,30 +487,65 @@ function teachBattle(){
   step(false)
 }
 
+function showBrief(){
+  $('app').innerHTML=`<section class="trialBrief">
+    <header><small>首次试炼　／　灰石市</small><h1>活着穿过北门</h1></header>
+    <p>三天前，灰石市爆发感染。军方已封锁全城。最后一班撤离车即将从市立医院发车。</p>
+    <p>清除行动即将开始。北门是唯一的出口。</p>
+    <strong>通关奖励　＋${config.chapter.clearPoints} 积分</strong>
+    <button class="primary" id="deploy" onclick="enterIdentity(this)">接受试炼　→　选择身份</button></section>`
+  document.querySelector('.trialBrief').style.setProperty('--place',cityPlate('gate'))
+  window.scrollTo(0,0)
+}
 async function enterIdentity(button){
   button.disabled=true
   button.textContent='正在载入角色…'
   await artReady
   if(button.isConnected)choose()
 }
+// Each cut gives the left and right height of a diagonal gutter in percent.
+const introScenes=[
+  ['末班地铁','末班地铁遇到塌方，列车脱轨。','',[[32.3,25.5],[64.4,57.2]],'passing signal sparks'],
+  ['苏醒','玻璃碎片映出无限试炼空间，腕带编号 038。','',[[28.5,23],[66.4,63]],'reflection orb'],
+  ['无限试炼空间','白色光球悬在圆形金属平台上。',null,[],'coreLight'],
+  ['第二次生命','腕带上的 038 亮起。三块碎片中浮现三个世界。','「通过试炼，获得积分。」\n「可兑换装备、技能及血统。」',[[27.3,18.3],[68.8,62.8]],'relicLight'],
+  ['灰石市','大火吞没街道。黄色撤离车穿过浓烟。','“北门即将关闭！末班车即将发车！\n请立即前往市立医院上车！”',[[23.8,18.4],[43.2,38.3],[73.8,71.2]],'beacon'],
+  ['投放','平台打开，视野穿过云层，落向医院门前的黄色大巴。','「试炼区域：灰石市。」\n「投放地点：市立医院。」',[[28.2,24.4],[65.6,61.1]],'riftLight']
+]
 function spaceIntro(page=0){
-  const first=page===0
-  const effects=first?'passing signal sparks':'reflection orb'
-  const alt=first?'末班地铁遇到塌方，列车脱轨。':'玻璃碎片映出无限试炼空间，腕带编号 038。'
-  $('app').innerHTML=`<section class="opening">
-    <div class="row"><small>序章　${page+1} / 2</small>
-    </div>
+  const [title,alt,caption,cuts,fx]=introScenes[page]
+  const last=page===introScenes.length-1
+  const lines=caption??config.chapter.brief
+  const panels=cuts.map(([left,right],i)=>{
+    const [bottom,end]=cuts[i+1]||[100,100]
+    const delay=page<2?[1,2.12][i]:1.35+i*1.55
+    return `<i class="veil" style="animation-delay:${delay}s;clip-path:polygon(0 ${left}%,100% ${right}%,100% ${end}%,0 ${bottom}%)"></i>`
+  }).join('')
+  $('app').innerHTML=`<section class="opening ${lines?'narrated':''}">
+    <div class="row"><small>序章　${page+1} / ${introScenes.length}</small><b>${esc(title)}</b></div>
     <div class="pageArt scene${page+1}">
-      <img alt="${alt}">
-      <i class="veil middle"></i><i class="veil last"></i>
-      ${effects.split(' ').map(name=>`<i class="${name}"></i>`).join('')}
+      <img alt="">
+      ${panels}
+      ${fx.split(' ').map(name=>`<i class="${name}"></i>`).join('')}
     </div>
-    <button class="primary" id="${first?'turnPage':'accept'}" onclick="${first?'spaceIntro(1)':'enterIdentity(this)'}">${first?'翻页　→':'接受试炼　→　选择身份'}</button>
+    ${lines?`<div class="introLines" aria-live="polite">${lines.split('\n').map(line=>'<span>'+esc(line)+'</span>').join('')}</div>`:''}
+    <button class="primary" id="${last?'accept':'turnPage'}" onclick="if(getComputedStyle(this).visibility!=='visible')return;${last?'showBrief()':'spaceIntro('+(page+1)+')'}">${last?'查看试炼任务　→':'翻页　→'}</button>
   </section>`
   const image=chapterArt.get(introPages[page])
   image.alt=alt
   $('app').querySelector('.pageArt img').replaceWith(image)
   image.parentElement.classList.add('playing')
+  const scene=image.closest('.opening')
+  const next=scene.querySelector('button')
+  // Match the last panel, or the final caption on the single illustration.
+  const cue=Array.from(scene.querySelectorAll('.veil')).pop()||scene.querySelector('.introLines span:last-child')
+  const reveal=cue?.getAnimations().find(a=>['unveil','rollIn'].includes(a.animationName))
+  if(reveal){
+    const {delay,duration}=reveal.effect.getTiming()
+    const fade=next.animate([{opacity:0,visibility:'hidden'},{opacity:1,visibility:'visible'}],
+      {delay,duration,easing:'ease',fill:'backwards'})
+    if(reveal.startTime!==null)fade.startTime=reveal.startTime
+  }
   window.scrollTo(0,0)
 }
 
@@ -551,21 +623,30 @@ function comicPanel(id,caption){
   const bg=id==='portal'||id==='blackout'?'none':cityPlate(plate)
   return `<div class="strip shot shot-${id}" style="--scene:${esc(bg)}">${id==='portal'?portal():ink}<b>${esc(caption)}</b></div>`
 }
+// Source rectangles omit the black gutters between the three horizontal panels.
+function wardPanel(sheet,n){
+  const [top,end,alt]=[
+    [[0,487,'林岚和小满俯身唤醒你'],[504,1008,'林岚指向楼下的黄色撤离车'],[1025,1536,'走廊尽头出现感染者']],
+    [[0,484,'林岚在车门边伸出手'],[501,985,'救护车撞上护栏'],[1005,1536,'车窗里的母女和墙上的黄箭头']]
+  ][sheet][n]
+  return `<div class="wardPanel" data-sheet="${sheet}" data-alt="${alt}" style="aspect-ratio:1024/${end-top};--offset:${-100*top/1536}%"></div>`
+}
 function storyFrame(location){
   const c=trial.city
+  if(opening)return wardPanel(0,opening.id==='start'?0:['glass','phone'].includes(opening.id)?1:2)
+  if(atBus(c))return wardPanel(1,c.departure)
   let frames
 
-  if(opening?.id==='answer')frames=[['radio','“三十八号，往这边走！”'],['flash','医院门前　／　两短，一长。']]
-  if(!opening&&trial.phase==='map'&&c.step===11)frames=[['rescue','一声长笛。撤离车冲出了隧道！'],['band','038　／　驾驶室授权通过']]
-  if(!opening&&trial.phase==='warning'&&c.step===14)frames=[['impact','砰！'],['rail','北门正在升起。']]
+  if(!opening&&trial.phase==='map'&&needsAnswer(c))frames=[['radio','“有人听得到吗？”']]
+  if(!opening&&trial.phase==='warning'&&c.step===14)frames=[['impact','砰！'],['rail','闸门卡住了！']]
   return frames?'<div class="storyShots">'+frames.map(x=>comicPanel(...x)).join('')+'</div>':'<div class="location"><b>'+esc(location)+'</b></div>'
 }
 
 function turnCrank(){
   const c=trial.city
-  if(trial.phase!=='map'||c.step!==9||c.unlocked||preview(index).str<config.chapter.crankStrength)return
+  if(trial.phase!=='map'||c.step!==9||!c.help||c.unlocked||preview(index).str<config.chapter.crankStrength)return
   c.unlocked=true
-  c.echo='你双手压下卡死的机械扳杆。电台里传来小满的声音：“妈妈，后门的红灯灭了！”'
+  c.echo='你双手压下卡死的机械扳杆。电台里传来小满的声音：“妈妈，应急窗开了！”'
   showCity()
 }
 

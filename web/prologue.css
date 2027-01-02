@@ -249,14 +249,10 @@ body:has(#coach[open]){overflow:hidden}
 .pageArt{position:relative;width:min(100%,calc((100dvh - 158px)*.66667));margin:auto;aspect-ratio:2/3;overflow:hidden;isolation:isolate}
 .pageArt img{display:block;width:100%;height:100%;object-fit:contain}
 .pageArt i{position:absolute;pointer-events:none;opacity:0}
-.scene1{--a:32.3%;--b:25.5%;--c:64.4%;--d:57.2%}
-.scene2{--a:28.5%;--b:23%;--c:66.4%;--d:63%}
-.middle{clip-path:polygon(0 var(--a),100% var(--b),100% var(--d),0 var(--c))}
-.last{clip-path:polygon(0 var(--c),100% var(--d),100% 100%,0 100%)}
 @media(prefers-reduced-motion:no-preference){
 .pageArt .veil{inset:0;background:#050910;opacity:1}
 .playing .veil{animation:unveil .48s 1s forwards}
-.playing .last{animation-delay:2.12s}
+
 .playing.scene1{animation:jolt .3s 2.18s}
 .playing .passing{inset:2% 59% 14% 16%;height:19%;overflow:hidden;opacity:1;clip-path:polygon(0 0,87% 18%,100% 100%,12% 93%)}
 .passing:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent,#b7eeff80,transparent);animation:pass .64s linear 3 forwards}
@@ -305,3 +301,43 @@ dialog.arrival{isolation:isolate;border:0;border-radius:0;padding:0;width:min(10
 @keyframes rake{0%{clip-path:inset(0 0 0 100%)}37%{clip-path:inset(0)}100%{opacity:0;clip-path:inset(0 100% 0 0)}}
 @keyframes stamp{from{opacity:0;transform:translateY(22px) scale(1.38)}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.arrival *{animation:none!important}.rips{display:none}}
+
+.trialBrief{max-width:510px;margin:4vh auto;background:#101c29;border:1px solid #384752;border-radius:16px;overflow:hidden}
+.trialBrief header{display:block;letter-spacing:1px;background:linear-gradient(transparent 20%,#101c29),var(--place) center/cover;padding:clamp(95px,26vh,240px) 6% 1px;text-shadow:0 2px 5px black}
+.trialBrief h1{margin:6px 0;font-size:clamp(26px,7vw,36px)}
+.trialBrief p{margin:1em 6%;white-space:pre-line;line-height:1.75}
+.trialBrief strong,.trialBrief header small,.northGoal{color:#ffcf80}
+.trialBrief strong{margin:0 6%}
+.trialBrief .primary{width:88%;margin:24px 6%}
+.northGoal{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;font-size:14px}
+.northGoal small{color:#8fdbd1}
+
+.opening .row b{font-size:14px;color:#eac690;letter-spacing:.15em}
+.narrated .pageArt{width:min(100%,max(170px,calc((100vh - 260px)*.66667)));width:min(100%,max(170px,calc((100dvh - 260px)*.66667)))}
+.introLines span{display:block;line-break:strict}
+.introLines{max-width:31em;margin:0 auto;line-height:1.6;color:#e1ecf3;font-size:clamp(14px,3.75vw,16px);padding:10px 12px;white-space:pre-line;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+.opening{animation:rollIn .45s ease-out both}
+.introLines span{animation:rollIn .6s .35s backwards}
+.introLines span+span{animation-delay:2.9s}
+.playing.scene3 img{transform-origin:50% 26%;animation:spacePush 5s ease-out forwards}
+.playing.scene6 img{transform-origin:60% 88%;animation:spacePush 1.8s 3s ease-in-out forwards}
+.playing.scene6:after{content:'';position:absolute;inset:0;background:white;pointer-events:none;animation:landFlash .85s 4.4s both}
+.playing :is(.coreLight,.relicLight,.riftLight,.beacon){aspect-ratio:1;background:radial-gradient(closest-side,#fff9,#9eefff40,transparent);mix-blend-mode:screen}
+.playing .coreLight{width:78%;left:11%;top:0;animation:shine 4.8s infinite}
+.playing .relicLight{width:36%;left:32%;top:59%;animation:shine 2s 3.3s}
+.playing .riftLight{width:60%;left:20%;top:-13%;animation:shine 2s}
+.playing .beacon{width:18%;left:42%;top:74%;background:radial-gradient(closest-side,#ff966d,#ff331178,transparent);animation:shine 1.35s 4.9s infinite}
+@keyframes landFlash{0%,100%{opacity:0}32%{opacity:.52}}
+@keyframes rollIn{from{opacity:0}to{opacity:1}}
+@keyframes spacePush{to{transform:scale(1.055)}}
+}
+
+.wardPanel{width:100%;overflow:hidden;border-radius:9px;background:#09131c}
+.wardPanel img{display:block;width:100%;height:auto;transform:translateY(var(--offset))}
+.wardPanel+.story>p{white-space:pre-line;line-height:1.58;text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){
+.wardPanel{animation:rollIn .35s ease-out}
+.wardPanel[data-sheet="1"] img{transform-origin:50% calc(16% - var(--offset));animation:wardApproach 3s ease-out both}
+@keyframes wardApproach{from{transform:translateY(var(--offset)) scale(1.04)}to{transform:translateY(var(--offset))}}
+}
